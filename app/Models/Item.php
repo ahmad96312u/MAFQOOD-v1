@@ -17,12 +17,34 @@ class Item extends Model
     protected $fillable = [
         'user_id', 'category_id', 'region_id', 'type', 'title',
         'description', 'location_description', 'event_date', 'status',
+        'brand', 'model', 'color', 'material', 'item_condition', 'district',
+        'landmark', 'event_time', 'circumstances', 'reward_amount', 'handover_details',
+        'verification_question', 'whatsapp_phone',
     ];
 
     protected $casts = [
         'event_date' => 'date',
         'views_count' => 'integer',
+        'reward_amount' => 'decimal:2',
     ];
+
+    protected $hidden = ['whatsapp_phone'];
+
+    public function ownershipClaims(): HasMany
+    {
+        return $this->hasMany(OwnershipClaim::class);
+    }
+
+    public function allowsContactFor(int $userId): bool
+    {
+        if ($userId === (int) $this->user_id || $this->type === 'lost') {
+            return true;
+        }
+
+        return filled($this->verification_question) && $this->ownershipClaims()
+            ->where('user_id', $userId)->where('status', 'approved')
+            ->where('question', $this->verification_question)->exists();
+    }
 
     public function user(): BelongsTo
     {
@@ -71,18 +93,27 @@ class Item extends Model
 
     public function scopeSearch(Builder $q, ?string $term): Builder
     {
-        if (!$term) return $q;
+        if (! $term) {
+            return $q;
+        }
+
         return $q->where(function ($w) use ($term) {
             $w->where('title', 'like', "%{$term}%")
-              ->orWhere('description', 'like', "%{$term}%")
-              ->orWhere('location_description', 'like', "%{$term}%");
+                ->orWhere('description', 'like', "%{$term}%")
+                ->orWhere('location_description', 'like', "%{$term}%")
+                ->orWhere('brand', 'like', "%{$term}%")
+                ->orWhere('model', 'like', "%{$term}%")
+                ->orWhere('color', 'like', "%{$term}%")
+                ->orWhere('district', 'like', "%{$term}%")
+                ->orWhere('landmark', 'like', "%{$term}%");
         });
     }
 
     public function getFirstImageUrlAttribute(): string
     {
         $img = $this->images->first();
-        return $img ? asset('storage/' . $img->path) : asset('images/placeholder.png');
+
+        return $img ? asset('storage/'.$img->path) : asset('images/placeholder.png');
     }
 
     public function getStatusLabelAttribute(): string

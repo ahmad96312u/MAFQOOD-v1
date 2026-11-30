@@ -7,40 +7,38 @@
     <p>أنشئ حسابك لتنشر بلاغاتك وتتواصل مع أصحاب الأغراض.</p>
 </div>
 @if($errors->any())
-    <div role="alert" class="signup-error-summary">راجع الحقول المعلّمة تحت، وعدّلها لتكمل إنشاء الحساب.</div>
+    <div role="alert" tabindex="-1" data-site-errors class="signup-error-summary">راجع الحقول المعلّمة تحت، وعدّلها لتكمل إنشاء الحساب.</div>
 @endif
-<form method="POST" action="{{ route('register') }}" class="signup-form">
+<form method="POST" action="{{ route('register') }}" enctype="multipart/form-data" class="signup-form signup-registration">
     @csrf
-    @foreach([
-        ['name', 'الاسم الكامل', 'text', 'مثلًا محمد أحمد', 'name', 'fa-user'],
-        ['email', 'البريد الإلكتروني', 'email', 'name@example.com', 'email', 'fa-envelope'],
-        ['phone', 'رقم الهاتف', 'tel', '+963 9XX XXX XXX', 'tel', 'fa-phone'],
-        ['password', 'كلمة المرور', 'password', 'اختار كلمة مرور من 8 أحرف أو أكثر', 'new-password', 'fa-lock'],
-        ['password_confirmation', 'تأكيد كلمة المرور', 'password', 'اكتب كلمة المرور مرة تانية', 'new-password', 'fa-shield-halved'],
-    ] as [$name, $label, $type, $placeholder, $autocomplete, $icon])
-        <div>
-            <label for="signup-{{ $name }}">{{ $label }} @if($name === 'phone')<small>اختياري</small>@endif</label>
-            <div class="signup-field">
-                <i class="fa-solid {{ $icon }}" aria-hidden="true"></i>
-                <input id="signup-{{ $name }}" name="{{ $name }}" type="{{ $type }}"
-                    placeholder="{{ $placeholder }}" autocomplete="{{ $autocomplete }}"
-                    @if($type !== 'password') value="{{ old($name) }}" @endif
-                    @if(in_array($name, ['email', 'phone'])) dir="ltr" @endif
-                    @if($name !== 'phone') required @endif
-                    @if($type === 'password') minlength="8" @endif
-                    @if($name === 'name') maxlength="255" @endif
-                    @if($name === 'email') maxlength="255" @endif
-                    @if($name === 'phone') maxlength="20" @endif
-                    @error($name) aria-invalid="true" aria-describedby="signup-{{ $name }}-error" @enderror>
-                @if($type === 'password')
-                    <button type="button" data-password-toggle="signup-{{ $name }}" aria-label="إظهار {{ $label }}" aria-pressed="false">
-                        <i class="fa-regular fa-eye" aria-hidden="true"></i>
-                    </button>
-                @endif
-            </div>
-            @error($name)<p id="signup-{{ $name }}-error" class="signup-error">{{ $message }}</p>@enderror
-        </div>
-    @endforeach
+    <fieldset class="signup-section">
+        <legend>البيانات الشخصية</legend>
+        <p class="signup-section-description">الاسم واسم الأب وتاريخ الميلاد مطلوبة لإكمال التسجيل.</p>
+        <x-form.field name="name" label="الاسم الكامل" autocomplete="name" maxlength="255" placeholder="مثلًا محمد أحمد" required />
+        <x-form.field name="father_name" label="اسم الأب" maxlength="255" placeholder="اسم الأب" required />
+        <x-form.field name="birth_date" label="تاريخ الميلاد" type="date" autocomplete="bday" :max="now()->toDateString()" required />
+    </fieldset>
+
+    <fieldset class="signup-section">
+        <legend>بيانات الحساب</legend>
+        <x-form.field name="email" label="البريد الإلكتروني" type="email" autocomplete="email" dir="ltr" maxlength="255" placeholder="name@example.com" required />
+        <x-form.field name="phone" label="رقم الهاتف (اختياري)" type="tel" autocomplete="tel" dir="ltr" maxlength="20" placeholder="+963 9XX XXX XXX" />
+        <x-form.field name="password" label="كلمة المرور" type="password" autocomplete="new-password" minlength="8" hint="استخدم 8 أحرف على الأقل." required />
+        <x-form.field name="password_confirmation" label="تأكيد كلمة المرور" type="password" autocomplete="new-password" minlength="8" required />
+    </fieldset>
+
+    <fieldset class="signup-section">
+        <legend>الموقع والصورة <small>اختياري</small></legend>
+        <p class="signup-section-description">يمكنك ترك هذه البيانات فارغة وإنشاء حسابك.</p>
+        <x-form.field name="region_id" label="المحافظة" type="select" autocomplete="address-level1">
+            <option value="">اختر المحافظة</option>
+            @foreach($governorates as $governorate)
+                <option value="{{ $governorate->id }}" @selected(old('region_id') == $governorate->id)>{{ $governorate->name }}</option>
+            @endforeach
+        </x-form.field>
+        <x-form.field name="district" label="المنطقة / الحي" autocomplete="address-level2" maxlength="120" placeholder="مثلًا: المزة" hint="اكتب المنطقة أو الحي دون عنوانك التفصيلي." />
+        <x-form.field name="avatar" label="الصورة الشخصية" type="file" accept="image/jpeg,image/png,image/webp" hint="JPG أو PNG أو WebP، بحد أقصى 2 ميغابايت." data-site-upload />
+    </fieldset>
     <p class="signup-privacy">تعرّف على طريقة استخدام بياناتك في <a href="{{ route('privacy') }}">سياسة الخصوصية</a>.</p>
     <button type="submit" class="signup-submit">إنشاء الحساب <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
     <p class="signup-login">عندك حساب؟ <a href="{{ route('login') }}">تسجيل الدخول</a></p>

@@ -18,7 +18,7 @@ class ConversationController extends Controller
         ]);
         $q = trim($filters['q'] ?? '');
         $userId = Auth::id();
-        $conversations = Conversation::query()
+        $conversations = Conversation::query()->contactAccessible()
             ->where(fn ($query) => $query->where('sender_id', $userId)->orWhere('receiver_id', $userId))
             ->when($q !== '', fn ($query) => $query->where(function ($query) use ($q, $userId) {
                 $query->whereHas('item', fn ($item) => $item->where('title', 'like', '%'.$q.'%'))
@@ -33,45 +33,26 @@ class ConversationController extends Controller
         return view('front.conversations.index', compact('conversations', 'q'));
     }
 
-
     public function store(Request $request)
-{
-    \Log::info('=== Conversation Store START ===', [
-        'auth_id' => Auth::id(),
-        'auth_name' => Auth::user()?->name,
-        'item_id' => $request->input('item_id'),
-        'item_owner_id' => \App\Models\Item::find($request->input('item_id'))?->user_id,
-    ]);
+    {
+        $data = $request->validate([
+            'item_id' => ['required', 'integer', 'exists:items,id'],
+            'body' => ['required', 'string', 'min:2', 'max:2000'],
+        ]);
+        $item = Item::findOrFail($data['item_id']);
+        $this->authorize('view', $item);
+        abort_if((int) $item->user_id === (int) Auth::id(), 403, 'لا يمكنك مراسلة نفسك');
+        abort_unless($item->allowsContactFor(Auth::id()), 403, 'يجب قبول إثبات الملكية أولاً.');
+        $conversation = Conversation::firstOrCreate([
+            'item_id' => $item->id, 'sender_id' => Auth::id(), 'receiver_id' => $item->user_id,
+        ]);
+        $message = $conversation->messages()->create(['sender_id' => Auth::id(), 'body' => $data['body']]);
+        $conversation->update(['last_message_at' => now()]);
+        $item->user->notify(new NewMessageNotification($message));
 
-    $data = $request->validate([
-        'item_id' => 'required|exists:items,id',
-        'body' => 'required|string|min:2|max:2000',
-    ]);
+        return redirect()->route('conversations.show', $conversation);
+    }
 
-    $item = Item::findOrFail($data['item_id']);
-    abort_if($item->user_id === Auth::id(), 403, 'لا يمكنك مراسلة نفسك');
-
-    \Log::info('=== Conversation Store: PASSED abort_if ===');
-
-    $conversation = Conversation::firstOrCreate([
-        'item_id' => $item->id,
-        'sender_id' => Auth::id(),
-        'receiver_id' => $item->user_id,
-    ]);
-
-    \Log::info('=== Conversation created/found ===', ['conversation_id' => $conversation->id]);
-
-    $message = $conversation->messages()->create([
-        'sender_id' => Auth::id(),
-        'body' => $data['body'],
-    ]);
-
-    $conversation->update(['last_message_at' => now()]);
-
-    $item->user->notify(new NewMessageNotification($message));
-
-    return redirect()->route('conversations.show', $conversation);
-}
     public function show(Conversation $conversation)
     {
         \Log::info('=== Conversation Show START ===', [

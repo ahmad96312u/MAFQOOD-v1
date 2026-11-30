@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+
 use App\Http\Requests\ItemRequest;
 use App\Models\Category;
 use App\Models\Item;
@@ -44,7 +44,12 @@ class ItemController extends Controller
             ->where('id', '!=', $item->id)
             ->latest()->take(4)->get();
 
-        return view('front.items.show', compact('item', 'related'));
+        $ownershipClaim = auth()->check() ? $item->ownershipClaims()->where('user_id', auth()->id())->first() : null;
+        $canContact = auth()->check() && $item->allowsContactFor(auth()->id());
+        $pendingClaims = auth()->id() === $item->user_id ? $item->ownershipClaims()->where('status', 'pending')->count() : 0;
+
+        return response()->view('front.items.show', compact('item', 'related', 'ownershipClaim', 'canContact', 'pendingClaims'))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function create()
@@ -132,6 +137,7 @@ class ItemController extends Controller
         $image = $item->images()->findOrFail($imageId);
         Storage::disk('public')->delete($image->path);
         $image->delete();
+
         return back()->with('success', __('messages.image_deleted'));
     }
 }

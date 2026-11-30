@@ -1,3 +1,5 @@
+import './report-wizard.js';
+
 // Progressive enhancement for public forms and item galleries only.
 const mainImage = document.getElementById('main-image');
 document.querySelectorAll('[data-site-thumbnail]').forEach((button) => {

@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OwnershipClaimController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
@@ -28,9 +29,9 @@ Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->
 
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 
-Route::view('/how-it-works', 'pages.how-it-works')->name('how-it-works');
-Route::view('/faq', 'pages.faq')->name('faq');
-Route::view('/privacy', 'pages.privacy')->name('privacy');
+Route::view('/how-it-works', 'front.pages.how-it-works')->name('how-it-works');
+Route::view('/faq', 'front.pages.faq')->name('faq');
+Route::view('/privacy', 'front.pages.privacy')->name('privacy');
 
 Route::get('/lang/{locale}', function ($locale) {
     if (!in_array($locale, ['ar', 'en'])) abort(400);
@@ -46,6 +47,11 @@ Route::get('/lang/{locale}', function ($locale) {
 */
 
 Route::middleware(['auth'])->group(function () {
+
+    Route::get('/items/{item}/claims', [OwnershipClaimController::class, 'index'])->whereNumber('item')->name('ownership-claims.index');
+    Route::post('/items/{item}/claims', [OwnershipClaimController::class, 'store'])->whereNumber('item')->middleware('throttle:ownership-claims')->name('ownership-claims.store');
+    Route::patch('/ownership-claims/{claim}', [OwnershipClaimController::class, 'decide'])->whereNumber('claim')->name('ownership-claims.decide');
+    Route::get('/items/{item}/whatsapp', [OwnershipClaimController::class, 'whatsapp'])->whereNumber('item')->name('items.whatsapp');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -65,7 +71,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/items/{item}/report', [ReportController::class, 'create'])->whereNumber('item')->name('reports.create');
     Route::post('/items/{item}/report', [ReportController::class, 'store'])->whereNumber('item')->name('reports.store');
 
-    Route::get('/notifications/feed', [NotificationController::class, 'feed'])->middleware('throttle:30,1')->name('notifications.feed');
+    Route::get('/notifications/feed', [NotificationController::class, 'feed'])->middleware('throttle:notification-feed')->name('notifications.feed');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
     Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
@@ -76,5 +82,5 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
-return require __DIR__ . '/admin.php';
-return require __DIR__ . '/role-permession.php';
+require __DIR__ . '/admin.php';
+require __DIR__ . '/role-permession.php';

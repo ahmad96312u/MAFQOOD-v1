@@ -98,22 +98,33 @@ if (messageAlert) {
         messageAlert.hidden = true;
     });
 
-    async function refreshMessages() {
-        if (document.hidden || polling) return;
+    let notificationRetryAt = 0;
+    async function refreshMessages(forceList = false) {
+        if (document.hidden || polling || Date.now() < notificationRetryAt) return;
         polling = true;
         try {
             const response = await fetch(messageAlert.dataset.feed, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (response.status === 429) {
+                const retry = response.headers.get('Retry-After');
+                const seconds = Number(retry);
+                const until = retry && !Number.isFinite(seconds) ? Date.parse(retry) : Date.now() + (Number.isFinite(seconds) && seconds > 0 ? seconds : 60) * 1000;
+                notificationRetryAt = Number.isFinite(until) ? Math.max(until, Date.now() + 1000) : Date.now() + 60000;
+                return;
+            }
             if (!response.ok || response.redirected) return;
             const data = await response.json();
             const list = document.querySelector('[data-notification-list]');
-            if (list) {
+            if (list && (forceList === true || !list.closest('details')?.open || !list.children.length)) {
                 list.replaceChildren();
                 (data.entries || []).forEach((entry) => {
                     const row = document.createElement('div');
                     row.className = 'notification-entry';
                     row.style.background = entry.read ? '' : '#edf5ef';
                     const content = document.createElement(entry.url ? 'a' : 'div');
-                    if (entry.url) content.href = entry.url;
+                    if (entry.url) {
+                        content.href = entry.url;
+                        content.dataset.notificationRead = entry.read_url;
+                    }
                     const title = document.createElement('strong');
                     title.textContent = entry.title;
                     const body = document.createElement('span');
@@ -136,7 +147,7 @@ if (messageAlert) {
                                     headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                                 });
                                 if (!response.ok) throw new Error('Request failed');
-                                await refreshMessages();
+                                await refreshMessages(true);
                             } catch {
                                 button.textContent = 'تعذّر التنفيذ، حاول مجددًا';
                             } finally { button.disabled = false; }
@@ -163,6 +174,7 @@ if (messageAlert) {
                 messageAlert.querySelector('[data-message-sender]').textContent = latest.sender;
                 messageAlert.querySelector('[data-message-body]').textContent = latest.body;
                 messageAlert.querySelector('[data-message-link]').href = latest.url;
+                messageAlert.querySelector('[data-message-link]').dataset.notificationRead = latest.read_url;
                 messageAlert.hidden = false;
             }
         } catch {
@@ -230,3 +242,34 @@ if (document.querySelector('[data-admin-charts]')) {
         document.querySelectorAll('.admin-chart-wrap').forEach((chart) => { chart.hidden = true; });
     });
 }
+
+
+// Persist read state in the background; ordinary links keep native navigation.
+document.addEventListener('click', (event) => {
+    if (event.target.closest('button,form')) return;
+    const link = event.target.closest('[data-notification-read]');
+    if (!link || event.defaultPrevented || event.button !== 0) return;
+    const destination = link.href || link.dataset.notificationDestination;
+    const sameTab = !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && link.target !== '_blank';
+    if (!link.dataset.notificationPending) {
+        link.dataset.notificationPending = 'true';
+        fetch(link.dataset.notificationRead, {
+            method: 'PATCH', keepalive: true,
+            headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+        }).then(async (response) => {
+            if (!response.ok) return;
+            const data = await response.json();
+            document.querySelectorAll('[data-notification-count]').forEach((badge) => {
+                badge.textContent = data.unread_count > 99 ? '99+' : data.unread_count;
+                badge.hidden = !data.unread_count;
+            });
+            link.closest('.notification-entry')?.style.removeProperty('background');
+            const card = link.closest('[data-notification-card]');
+            card?.classList.remove('bg-primary-50/50');
+            card?.querySelector('form')?.remove();
+        }).catch(() => {
+            // Navigation must remain available even if marking as read fails.
+        }).finally(() => { delete link.dataset.notificationPending; });
+    }
+    if (!link.href && sameTab && destination) window.location.assign(destination);
+});

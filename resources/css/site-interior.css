@@ -1,4 +1,19 @@
 /* Public pages only. The home report strip and the admin use their own styles. */
+.site-public-guest .signup-registration .signup-section { display:grid; gap:1.15rem; min-width:0; margin:0; padding:1.4rem 0 0; border:0; border-top:1px solid #dfe6da; }
+.site-public-guest .signup-registration legend { padding-inline-end:.6rem; color:var(--site-brand); font-size:1rem; font-weight:800; }
+.site-public-guest .signup-registration legend small { font-size:.75rem; color:var(--site-brand-muted); margin-inline-start:.3rem; font-weight:500; }
+.site-public-guest .signup-registration .signup-section-description { color:var(--site-brand-muted); font-size:.8rem; line-height:1.9; margin:0; }
+.site-public-guest .signup-registration .site-field { min-width:0; }
+.site-public-guest .signup-registration .site-field-control { display:block; width:100%; max-width:100%; padding:.8rem 1rem; border:1px solid #cddbd1; border-radius:.85rem; background:#f9fbf7; color:var(--site-brand); font-family:inherit; font-size:1rem; }
+.site-public-guest .signup-registration .site-field-control:focus { border-color:var(--site-brand); outline:2px solid var(--site-brand); outline-offset:2px; }
+.site-public-guest .signup-registration .site-field-control[aria-invalid=true] { border-color:#a33e2c; }
+.site-public-guest .signup-registration .site-field-hint { color:var(--site-brand-muted); font-size:.78rem; margin-top:.4rem; line-height:1.9; }
+.site-public-guest .signup-registration .site-password-control { position:relative; }
+.site-public-guest .signup-registration .site-password-control input { padding-inline-end:3.5rem; }
+.site-public-guest .signup-registration .site-password-control button { position:absolute; inset-inline-end:.3rem; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:2.75rem; height:2.75rem; color:var(--site-brand); border-radius:.6rem; cursor:pointer; }
+.site-public-guest .signup-registration .site-password-control button:hover { background:#e4efe1; }
+.site-public-guest .signup-registration input[type=file] { font-size:.85rem; }
+.site-public-guest .signup-registration input[type=file]::file-selector-button { margin-inline-end:.5rem; border:0; border-radius:.5rem; padding:.5rem; background:#e4efe1; color:var(--site-brand); font-family:inherit; cursor:pointer; }
 .site-interior .profile-sections {
     display:grid;
     grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
@@ -174,4 +189,42 @@
 }
 @media(prefers-reduced-motion:reduce) {
     .site-item-card,.site-item-card *,.site-interior .site-gallery-thumb,.site-interior .site-category-link { transition:none; transform:none; }
+}
+
+/* Keep a single focus boundary instead of a second rectangle inside text fields. */
+.site-body input:not([type=checkbox]):not([type=radio]):focus-visible,
+.site-body textarea:focus-visible,
+.site-body select:focus-visible,
+.site-public-guest .signup-panel input:not([type=checkbox]):is(:focus,:focus-visible),
+.site-public-guest .signup-panel textarea:focus-visible,
+.site-public-guest .signup-panel select:focus-visible,
+.signup-page .signup-field input:is(:focus,:focus-visible) {
+    outline:none;
+    outline-offset:0;
+}
+
+.site-body .inbox-search input:is(:focus,:focus-visible),
+.signup-page .signup-field input:is(:focus,:focus-visible),
+.site-public-guest .signup-panel .signup-field input:is(:focus,:focus-visible) {
+    border:0;
+    box-shadow:none;
+    outline:none;
+}
+
+/* Preserve password-manager/autofill support without its blue inner background. */
+.site-body input:autofill,
+.signup-page input:autofill {
+    box-shadow:inset 0 0 0 1000px #fffefa;
+    -webkit-text-fill-color:var(--site-brand);
+    caret-color:var(--site-brand);
+}
+
+.signup-page .signup-field input:autofill,
+.site-public-guest .signup-panel .signup-field input:autofill {
+    box-shadow:inset 0 0 0 1000px #f9fbf7;
+}
+
+.signup-page .signup-field:focus-within input:autofill,
+.site-public-guest .signup-panel .signup-field:focus-within input:autofill {
+    box-shadow:inset 0 0 0 1000px white;
 }

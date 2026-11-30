@@ -2,21 +2,18 @@
 
 namespace App\Providers;
 
-use App\Models\Conversation;
-use App\Models\Item;
-use App\Policies\ConversationPolicy;
-use App\Policies\ItemPolicy;
-use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
 
-class AuthServiceProvider extends ServiceProvider
+class AppServiceProvider extends ServiceProvider
 {
-    protected $policies = [
-        Item::class => ItemPolicy::class,
-        Conversation::class => ConversationPolicy::class,
-    ];
-
     public function boot(): void
     {
-        //
+        RateLimiter::for('ownership-claims', fn (Request $request) => Limit::perHour(6)
+            ->by((string) $request->user()->id));
+        RateLimiter::for('notification-feed', fn (Request $request) => Limit::perMinute(30)
+            ->by((string) $request->user()->id));
     }
 }

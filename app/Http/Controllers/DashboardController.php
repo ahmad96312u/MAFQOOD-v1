@@ -18,14 +18,13 @@ class DashboardController extends Controller
             'total' => $user->items()->count(),
             'active' => $user->items()->where('status', 'active')->count(),
             'resolved' => $user->items()->where('status', 'resolved')->count(),
-            'unread_messages' => Message::whereHas('conversation', fn ($query) =>
-                $query->where(fn ($query) => $query->where('sender_id', $user->id)->orWhere('receiver_id', $user->id))
+            'unread_messages' => Message::whereHas('conversation', fn ($query) => $query->where(fn ($query) => $query->where('sender_id', $user->id)->orWhere('receiver_id', $user->id))
             )->where('sender_id', '!=', $user->id)->whereNull('read_at')->count(),
         ];
         $items = $user->items()->with(['images', 'region'])
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->latest()->paginate(6)->appends($filters);
-        $conversations = Conversation::query()
+        $conversations = Conversation::query()->contactAccessible()
             ->where(fn ($query) => $query->where('sender_id', $user->id)->orWhere('receiver_id', $user->id))
             ->with(['sender', 'receiver', 'latestMessage'])->orderByDesc('last_message_at')->limit(3)->get();
 

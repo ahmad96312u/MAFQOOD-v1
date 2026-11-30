@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Conversation extends Model
 {
@@ -27,11 +28,10 @@ class Conversation extends Model
         return $this->belongsTo(User::class, 'receiver_id');
     }
 
-    public function latestMessage(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function latestMessage(): HasOne
     {
         return $this->hasOne(Message::class)->latestOfMany();
     }
-
 
     public function messages(): HasMany
     {
@@ -46,5 +46,13 @@ class Conversation extends Model
     public function scopeForUser($q, int $userId)
     {
         return $q->where('sender_id', $userId)->orWhere('receiver_id', $userId);
+    }
+
+    public function scopeContactAccessible($query)
+    {
+        return $query->whereHas('item', fn ($items) => $items->where('type', 'lost')
+            ->orWhere(fn ($found) => $found->where('type', 'found')->whereHas('ownershipClaims', fn ($claims) => $claims
+                ->where('status', 'approved')->whereColumn('ownership_claims.question', 'items.verification_question')
+                ->whereRaw('ownership_claims.user_id = CASE WHEN conversations.sender_id = items.user_id THEN conversations.receiver_id ELSE conversations.sender_id END'))));
     }
 }

@@ -6,12 +6,14 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Models\Region;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -48,13 +50,15 @@ class FortifyServiceProvider extends ServiceProvider
         //     return $user;
         // });
 
-        $this->app->bind(\Laravel\Fortify\Contracts\LoginResponse::class, function () {
-            return new class implements \Laravel\Fortify\Contracts\LoginResponse {
+        $this->app->bind(LoginResponse::class, function () {
+            return new class implements LoginResponse
+            {
                 public function toResponse($request)
                 {
                     if ($request->wantsJson()) {
                         return response()->json(['two_factor' => false]);
                     }
+
                     return $request->routeIs('admin.login.store')
                         ? redirect()->route('admin.dashboard')
                         : redirect()->intended(config('fortify.home'));
@@ -75,6 +79,7 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+
             return Limit::perMinute(5)->by($throttleKey);
         });
 
@@ -86,7 +91,10 @@ class FortifyServiceProvider extends ServiceProvider
             Fortify::ViewPrefix('auth.');
         }
         else {
-            Fortify::ViewPrefix('front.auth.'); // Not yet
+            Fortify::ViewPrefix('front.auth.');
+            Fortify::registerView(fn () => view('front.auth.register', [
+                'governorates' => Region::where('is_active', true)->orderBy('name_ar')->get(),
+            ]));
         }
 
     }

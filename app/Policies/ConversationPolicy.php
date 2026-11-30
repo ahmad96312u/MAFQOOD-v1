@@ -9,7 +9,17 @@ class ConversationPolicy
 {
     public function view(User $user, Conversation $conversation): bool
     {
-        return in_array($user->id, [$conversation->sender_id, $conversation->receiver_id]);
+        if (! in_array((int) $user->id, [(int) $conversation->sender_id, (int) $conversation->receiver_id], true)) {
+            return false;
+        }
+        $item = $conversation->item;
+        if (! $item) {
+            return false;
+        }
+        $claimantId = (int) $conversation->sender_id === (int) $item->user_id
+            ? (int) $conversation->receiver_id : (int) $conversation->sender_id;
+
+        return $item->allowsContactFor($claimantId);
     }
 
     public function create(User $user): bool

@@ -40,6 +40,7 @@
                         </div>
                         @if($item->images->isEmpty())<p class="mt-3 rounded-lg bg-[#f7efd9] px-3 py-2 text-xs text-[#756035]">أضف صورة واضحة حتى يسهل التعرّف على الغرض.</p>@endif
                         <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-[#e6e9de] pt-3 text-sm font-bold text-brand">
+                            @if($item->type === 'found')<a href="{{ route('ownership-claims.index', $item) }}" class="rounded-lg border border-[#cbd9cc] px-3 py-2">طلبات إثبات الملكية</a>@endif
                             <a href="{{ route('items.edit', $item) }}" class="rounded-lg border border-[#cbd9cc] px-3 py-2">تعديل التفاصيل</a>
                             @if($item->status === 'active')
                                 <form method="POST" action="{{ route('items.status', $item) }}">

@@ -66,6 +66,8 @@
                     <span><i class="fa-solid fa-eye ml-1 text-primary-600" aria-hidden="true"></i> {{ $item->views_count }} مشاهدة</span>
                 </div>
 
+                @include('items.partials.extra-details')
+
                 <h2 class="font-bold text-lg mb-2">الوصف</h2>
                 <p class="site-description text-gray-700 whitespace-pre-line leading-relaxed">{{ $item->description }}</p>
 
@@ -99,6 +101,8 @@
 
                 @auth
                     @if(auth()->id() !== $item->user_id)
+                        @if($canContact)
+                            @if($item->type === 'found')<p class="ownership-approved"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> تم قبول إثبات ملكيتك، وأصبح التواصل متاحاً.</p>@endif
                         <form method="POST" action="{{ route('conversations.store') }}" class="space-y-2">
                             @csrf
                             <input type="hidden" name="item_id" value="{{ $item->id }}">
@@ -111,11 +115,23 @@
                             </button>
                         </form>
 
+
+                            @if($item->whatsapp_phone)
+                                <a href="{{ route('items.whatsapp', $item) }}" target="_blank" rel="noopener noreferrer" class="ownership-whatsapp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> تواصل عبر واتساب</a>
+                            @endif
+                        @else
+                            @include('items.partials.ownership-gate')
+                        @endif
+
                         <a href="{{ route('reports.create', $item) }}" class="block text-center text-sm text-red-600 hover:underline mt-3">
                             <i class="fa-solid fa-flag ml-1" aria-hidden="true"></i> الإبلاغ عن محتوى مخالف
                         </a>
                     @else
                         <div class="space-y-2">
+                            @if($item->type === 'found')
+                                <a href="{{ route('ownership-claims.index', $item) }}" class="ownership-owner-link"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> طلبات إثبات الملكية ({{ $pendingClaims }} بانتظارك)</a>
+                                @if(blank($item->verification_question))<p class="ownership-status">أضف سؤال إثبات الملكية من تعديل البلاغ لتفعيل استقبال الطلبات.</p>@endif
+                            @endif
                             <a href="{{ route('items.edit', $item) }}" class="block text-center bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 rounded-lg transition">
                                 <i class="fa-solid fa-pen ml-2" aria-hidden="true"></i> تعديل البلاغ
                             </a>

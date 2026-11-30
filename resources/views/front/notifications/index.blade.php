@@ -31,19 +31,30 @@
     @else
         <div class="site-surface bg-white rounded-xl shadow-sm divide-y divide-gray-100 overflow-hidden">
             @foreach($notifications as $notif)
-                @php $data = $notif->data; @endphp
-                <div class="p-4 hover:bg-gray-50 transition {{ $notif->read_at ? '' : 'bg-primary-50/50' }}">
+                @php
+                    $data = $notif->data;
+                    $notificationUrl = match ($data['type'] ?? '') {
+                        'new_message' => route('conversations.show', $data['conversation_id'] ?? 0),
+                        'item_status' => route('items.show', $data['item_id'] ?? 0),
+                        'ownership_claim' => ($data['for_owner'] ?? false) ? route('ownership-claims.index', $data['item_id']) : route('items.show', $data['item_id']),
+                        default => null,
+                    };
+                @endphp
+                <div data-notification-card class="p-4 hover:bg-gray-50 transition {{ $notif->read_at ? '' : 'bg-primary-50/50' }}">
 
                     <div class="flex items-start gap-3">
                         <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0
                             {{ ($data['type'] ?? '') === 'new_message' ? 'bg-accent-100 text-accent-600' : '' }}
                             {{ ($data['type'] ?? '') === 'item_status' ? 'bg-primary-100 text-brand' : '' }}
                             {{ ($data['type'] ?? '') === 'report_status' ? 'bg-red-100 text-red-600' : '' }}
+                            {{ ($data['type'] ?? '') === 'ownership_claim' ? 'bg-primary-100 text-brand' : '' }}
                         ">
                             @if(($data['type'] ?? '') === 'new_message')
                                 <i class="fa-solid fa-envelope" aria-hidden="true"></i>
                             @elseif(($data['type'] ?? '') === 'item_status')
                                 <i class="fa-solid fa-box" aria-hidden="true"></i>
+                            @elseif(($data['type'] ?? '') === 'ownership_claim')
+                                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
                             @elseif(($data['type'] ?? '') === 'report_status')
                                 <i class="fa-solid fa-flag" aria-hidden="true"></i>
                             @else
@@ -51,13 +62,13 @@
                             @endif
                         </div>
 
-                        <div class="flex-1 min-w-0">
+                        <div class="flex-1 min-w-0 cursor-pointer" data-notification-read="{{ route('notifications.read', $notif->id) }}" data-notification-destination="{{ $notificationUrl }}">
                             @if(($data['type'] ?? '') === 'new_message')
                                 <p class="text-sm text-gray-800">
                                     <strong>{{ $data['sender_name'] ?? 'مستخدم' }}</strong> أرسل لك رسالة جديدة
                                 </p>
                                 <p class="text-xs text-gray-500 mt-1 line-clamp-1">{{ $data['body'] ?? '' }}</p>
-                                <a href="{{ route('conversations.show', $data['conversation_id'] ?? 0) }}"
+                                <a data-notification-read="{{ route('notifications.read', $notif->id) }}" href="{{ route('conversations.show', $data['conversation_id'] ?? 0) }}"
                                    class="inline-block text-xs text-primary-600 hover:underline mt-2">
                                     عرض المحادثة
                                 </a>
@@ -66,10 +77,13 @@
                                     تم تحديث حالة بلاغك "<strong>{{ $data['title'] ?? '' }}</strong>" إلى
                                     <strong>{{ $data['status'] ?? '' }}</strong>
                                 </p>
-                                <a href="{{ route('items.show', $data['item_id'] ?? 0) }}"
+                                <a data-notification-read="{{ route('notifications.read', $notif->id) }}" href="{{ route('items.show', $data['item_id'] ?? 0) }}"
                                    class="inline-block text-xs text-primary-600 hover:underline mt-2">
                                     عرض البلاغ
                                 </a>
+                            @elseif(($data['type'] ?? '') === 'ownership_claim')
+                                <p class="text-sm text-brand">{{ $data['body'] ?? 'تحديث على طلب إثبات الملكية' }}</p>
+                                <a data-notification-read="{{ route('notifications.read', $notif->id) }}" href="{{ ($data['for_owner'] ?? false) ? route('ownership-claims.index', $data['item_id']) : route('items.show', $data['item_id']) }}" class="inline-block text-xs text-brand underline mt-2">عرض الطلب</a>
                             @elseif(($data['type'] ?? '') === 'report_status')
                                 <p class="text-sm text-gray-800">
                                     تم تحديث حالة البلاغ رقم <strong>#{{ $data['report_id'] ?? '' }}</strong> إلى
