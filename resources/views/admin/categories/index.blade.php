@@ -1,33 +1,32 @@
 @extends('layouts.admin')
 
-@section('title', 'إدارة التصنيفات')
+@section('title', __('interface.manage_categories'))
 
-@section('description', 'أدر تصنيفات الإعلانات وترتيبها لتسهيل العثور على المفقودات.')
+@section('description', __('interface.manage_report_categories_and_their_order_to_make'))
 
 @section('content')
 <x-flash-message/>
-<div class="admin-resource-intro"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><div><strong>تنظيم يجعل الوصول أسهل</strong><p>أدر تصنيفات الإعلانات وترتيبها لتسهيل العثور على المفقودات.</p></div></div>
+<div class="admin-resource-intro"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><div><strong> {{ __('interface.organized_for_easier_discovery') }} </strong><p> {{ __('interface.manage_report_categories_and_their_order_to_make') }} </p></div></div>
 
 <div class="flex justify-end mb-4">
     @canAbility('categories.create')
         <a href="{{ route('admin.categories.create') }}" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2.5 rounded-lg font-semibold transition">
-            <i class="fa-solid fa-plus ml-1" aria-hidden="true"></i> تصنيف جديد
-        </a>
+            <i class="fa-solid fa-plus ml-1" aria-hidden="true"></i> {{ __('interface.new_category') }} </a>
     @endcanAbility
 </div>
 
 
-<div class="admin-table-scroll bg-white rounded-xl shadow-sm overflow-hidden" role="region" aria-label="جدول التصنيفات" tabindex="0">
+<div class="admin-table-scroll bg-white rounded-xl shadow-sm overflow-hidden" role="region" aria-label="{{ __('interface.categories_table') }}" tabindex="0">
     <table class="w-full text-sm">
-        <caption class="admin-table-caption">التصنيفات<small>{{ number_format($categories->total()) }} نتيجة</small></caption>
+        <caption class="admin-table-caption"> {{ __('interface.categories') }} <small>{{ __('interface.results_count', ['count' => number_format($categories->total())]) }}</small></caption>
         <thead class="bg-gray-50 text-gray-600 border-b border-gray-200">
             <tr>
-                <th scope="col" class="text-right py-3 px-4">الأيقونة</th>
-                <th scope="col" class="text-right py-3 px-4">الاسم</th>
+                <th scope="col" class="text-right py-3 px-4"> {{ __('interface.icon') }} </th>
+                <th scope="col" class="text-right py-3 px-4"> {{ __('interface.name') }} </th>
                 <th scope="col" class="text-right py-3 px-4">Slug</th>
-                <th scope="col" class="text-right py-3 px-4">عدد الإعلانات</th>
-                <th scope="col" class="text-right py-3 px-4">الحالة</th>
-                <th scope="col" class="text-right py-3 px-4">إجراءات</th>
+                <th scope="col" class="text-right py-3 px-4"> {{ __('interface.item_count') }} </th>
+                <th scope="col" class="text-right py-3 px-4"> {{ __('interface.status') }} </th>
+                <th scope="col" class="text-right py-3 px-4"> {{ __('interface.actions') }} </th>
             </tr>
         </thead>
         <tbody>
@@ -46,22 +45,22 @@
                     <td class="py-3 px-4 text-xs">{{ $cat->items_count }}</td>
                     <td class="py-3 px-4">
                         @if($cat->is_active)
-                            <span class="text-green-600 text-xs"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> نشط</span>
+                            <span class="text-green-600 text-xs"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ __('interface.active') }} </span>
                         @else
-                            <span class="text-red-600 text-xs"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> معطّل</span>
+                            <span class="text-red-600 text-xs"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> {{ __('interface.disabled') }} </span>
                         @endif
                     </td>
                     <td class="py-3 px-4">
                         <div class="flex items-center gap-2">
                             @canAbility('categories.update')
-                                <a href="{{ route('admin.categories.edit', $cat) }}" class="text-blue-600 hover:text-blue-700" aria-label="تعديل">
+                                <a href="{{ route('admin.categories.edit', $cat) }}" class="text-blue-600 hover:text-blue-700" aria-label="{{ __('interface.edit') }}">
                                     <i class="fa-solid fa-pen" aria-hidden="true"></i>
                                 </a>
                             @endcanAbility
                             @canAbility('categories.delete')
-                                <form method="POST" action="{{ route('admin.categories.destroy', $cat) }}" onsubmit="return confirm('حذف التصنيف؟')" class="inline">
+                                <form method="POST" action="{{ route('admin.categories.destroy', $cat) }}" onsubmit="return confirm(@js(__('interface.delete_this_category')))" class="inline">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-700" aria-label="حذف">
+                                    <button type="submit" class="text-red-600 hover:text-red-700" aria-label="{{ __('interface.delete') }}">
                                         <i class="fa-solid fa-trash" aria-hidden="true"></i>
                                     </button>
                                 </form>
@@ -70,7 +69,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="text-center py-10 text-gray-400">لا توجد تصنيفات بعد. أضف أول تصنيف من زر «تصنيف جديد».</td></tr>
+                <tr><td colspan="6" class="text-center py-10 text-gray-400"> {{ __('interface.no_categories_yet_add_the_first_using_new') }} </td></tr>
             @endforelse
         </tbody>
     </table>

@@ -7,9 +7,9 @@
 <div class="bg-primary-600 text-white py-12">
     <div class="max-w-7xl mx-auto px-4">
         <nav class="text-sm text-white/70 mb-3">
-            <a href="{{ route('home') }}" class="hover:text-white">الرئيسية</a>
+            <a href="{{ route('home') }}" class="hover:text-white"> {{ __('website.home') }} </a>
             <span class="mx-2">/</span>
-            <a href="{{ route('categories.index') }}" class="hover:text-white">التصنيفات</a>
+            <a href="{{ route('categories.index') }}" class="hover:text-white"> {{ __('website.categories') }} </a>
             <span class="mx-2">/</span>
             <span>{{ $category->name }}</span>
         </nav>
@@ -19,7 +19,7 @@
             </div>
             <div>
                 <h1 class="text-3xl font-bold">{{ $category->name }}</h1>
-                <p class="text-white/80">{{ $items->total() }} بلاغ</p>
+                <p class="text-white/80">{{ __('interface.reports_count', ['count' => $items->total()]) }}</p>
             </div>
         </div>
     </div>
@@ -29,11 +29,10 @@
     @if($items->isEmpty())
         <div class="text-center py-16 site-surface bg-white rounded-xl shadow-sm">
             <i class="fa-solid fa-inbox text-6xl text-gray-300 mb-4" aria-hidden="true"></i>
-            <h3 class="text-xl font-semibold text-gray-700 mb-2">لا توجد بلاغات في هذا التصنيف</h3>
-            <p class="text-gray-500 mb-6">كن أول من ينشر بلاغاً هنا</p>
+            <h3 class="text-xl font-semibold text-gray-700 mb-2"> {{ __('website.no_category_reports') }} </h3>
+            <p class="text-gray-500 mb-6"> {{ __('website.first_report') }} </p>
             <a href="{{ route('items.create') }}" class="inline-block bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-semibold transition">
-                <i class="fa-solid fa-plus ml-2" aria-hidden="true"></i> نشر بلاغ
-            </a>
+                <i class="fa-solid fa-plus ml-2" aria-hidden="true"></i> {{ __('website.publish_report') }} </a>
         </div>
     @else
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">

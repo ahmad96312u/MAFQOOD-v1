@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'التصنيفات')
+@section('title', __('website.categories'))
 
 @section('content')
 
 <div class="bg-primary-600 text-white py-12">
     <div class="max-w-7xl mx-auto px-4">
-        <h1 class="text-3xl font-bold mb-2">التصنيفات</h1>
-        <p class="text-white/80">اختر التصنيف للبحث عن المفقودات والموجودات</p>
+        <h1 class="text-3xl font-bold mb-2"> {{ __('website.categories') }} </h1>
+        <p class="text-white/80"> {{ __('website.choose_category') }} </p>
     </div>
 </div>
 
@@ -15,7 +15,7 @@
     @if($categories->isEmpty())
         <div class="text-center py-16 text-gray-400">
             <i class="fa-solid fa-tags text-6xl mb-3" aria-hidden="true"></i>
-            <p>لا توجد تصنيفات بعد</p>
+            <p> {{ __('website.no_categories_yet') }} </p>
         </div>
     @else
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -26,7 +26,7 @@
                         <i class="fa-solid {{ $category->icon ?? 'fa-box' }} text-2xl" aria-hidden="true"></i>
                     </div>
                     <h2 class="font-semibold text-gray-900 mb-1">{{ $category->name }}</h2>
-                    <p class="text-sm text-gray-500">{{ $category->items_count }} بلاغ</p>
+                    <p class="text-sm text-gray-500">{{ __('interface.reports_count', ['count' => $category->items_count]) }}</p>
                 </a>
             @endforeach
         </div>

@@ -29,15 +29,15 @@ class SiteReportRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['from' => 'بداية الفترة', 'to' => 'نهاية الفترة'];
+        return ['from' => __('interface.period_start'), 'to' => __('interface.period_end')];
     }
 
     public function messages(): array
     {
         return [
-            '*.required' => 'يرجى تحديد :attribute.',
-            '*.date_format' => 'يجب أن يكون :attribute تاريخاً بصيغة YYYY-MM-DD.',
-            'to.after_or_equal' => 'يجب أن تكون نهاية الفترة بعد بدايتها أو مساوية لها.',
+            '*.required' => __('interface.please_specify_attribute'),
+            '*.date_format' => __('interface.attribute_must_use_the_yyyy_mm_dd_date'),
+            'to.after_or_equal' => __('interface.the_end_date_must_be_on_or_after_10ed72'),
         ];
     }
 }

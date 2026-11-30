@@ -10,7 +10,8 @@
         "laravel/fortify": "^1.42",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
-        "melbedran/role-permession": "1.2"
+        "melbedran/role-permession": "1.2",
+        "melbedran/multira": "1.0.0"
     },
 
     "require-dev": {
@@ -87,6 +88,7 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
    "repositories": [
+    {"type":"path","url":"packages/Melbedran/Multira","options":{"symlink":false,"versions":{"melbedran/multira":"1.0.0"}}},
     {
         "type": "path",
         "url": "packages/Melbedran/RolePermession",

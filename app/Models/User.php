@@ -2,16 +2,18 @@
 
 namespace App\Models;
 
+use App\Actions\Profile\SaveUserProfile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Config;
 
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
+
+    protected $attributes = ['is_active' => true];
 
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'region_id',
@@ -29,11 +31,6 @@ class User extends Authenticatable
             'birth_date' => 'date',
         ];
     }
-
-    // public function role(): BelongsTo
-    // {
-    //     return $this->belongsTo(Role::class);
-    // }
 
     public function region(): BelongsTo
     {
@@ -57,37 +54,18 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return Config::get('fortify.guard') == 'admin'?true : false;
+        return false;
     }
-
-    // public function isModerator(): bool
-    // {
-    //     return in_array($this->role?->name, ['admin', 'moderator']);
-    // }
-
-    // public function hasPermission(string $permission): bool
-    // {
-    //     return $this->role?->permissions()->where('name', $permission)->exists() ?? false;
-    // }
 
     public function avatarUrl(): string
     {
         return $this->avatar
             ? asset('storage/'.$this->avatar)
-            : 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&background=2563eb&color=fff';
+            : asset('images/avatar-placeholder.svg');
     }
-
-    // public function assignRole(string $roleName): void
-    // {
-    //     $role = Role::where('name', $roleName)->first();
-    //     if ($role) {
-    //         $this->update(['role_id' => $role->id]);
-    //     }
-    // }
 
     public function updateProfilePhoto($photo): void
     {
-        $path = $photo->store('avatars', 'public');
-        $this->update(['avatar' => $path]);
+        app(SaveUserProfile::class)->save($this, [], $photo);
     }
 }

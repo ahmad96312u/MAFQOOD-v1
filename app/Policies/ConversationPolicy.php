@@ -13,7 +13,7 @@ class ConversationPolicy
             return false;
         }
         $item = $conversation->item;
-        if (! $item) {
+        if (! $item || ! $user->can('view', $item)) {
             return false;
         }
         $claimantId = (int) $conversation->sender_id === (int) $item->user_id

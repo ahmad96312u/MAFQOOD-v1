@@ -22,6 +22,9 @@
         </div>
 
         <div class="signup-panel bg-white rounded-2xl shadow-2xl p-5 sm:p-8">
+            @unless(request()->is('admin', 'admin/*'))
+                <x-language-switcher />
+            @endunless
             @if(session('status'))
                 <div class="mb-4 bg-primary-100 text-brand px-4 py-3 rounded-lg text-sm">
                     {{ session('status') }}
@@ -36,5 +39,6 @@
         </div>
     </div>
 
+<x-interface-translations />
 </body>
 </html>

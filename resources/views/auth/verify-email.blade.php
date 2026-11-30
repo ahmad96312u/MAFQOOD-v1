@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'تأكيد البريد الإلكتروني')
+@section('title', __('interface.verify_email_address'))
 
 @section('content')
     <div class="text-center">
@@ -8,30 +8,22 @@
             <i class="fa-solid fa-envelope text-2xl"></i>
         </div>
 
-        <h2 class="text-2xl font-bold text-gray-900 mb-2">تأكيد البريد الإلكتروني</h2>
-        <p class="text-gray-500 text-sm mb-6">
-            أرسلنا رابط تأكيد إلى بريدك الإلكتروني. يرجى التحقق من صندوق الوارد والنقر على الرابط.
-        </p>
+        <h2 class="text-2xl font-bold text-gray-900 mb-2"> {{ __('interface.verify_email_address') }} </h2>
+        <p class="text-gray-500 text-sm mb-6"> {{ __('interface.we_sent_a_verification_link_to_your_email') }} </p>
 
         @if(session('status') === 'verification-link-sent')
-            <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg text-sm">
-                تم إرسال رابط تأكيد جديد إلى بريدك الإلكتروني.
-            </div>
+            <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg text-sm"> {{ __('interface.a_new_verification_link_has_been_sent_to') }} </div>
         @endif
 
         <form method="POST" action="{{ route('verification.send') }}" class="space-y-3">
             @csrf
             <button type="submit"
-                    class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-lg transition">
-                إعادة إرسال رابط التأكيد
-            </button>
+                    class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-lg transition"> {{ __('interface.resend_verification_link') }} </button>
         </form>
 
         <form method="POST" action="{{ route('logout') }}" class="mt-3">
             @csrf
-            <button type="submit" class="text-sm text-gray-500 hover:text-gray-700">
-                تسجيل الخروج
-            </button>
+            <button type="submit" class="text-sm text-gray-500 hover:text-gray-700"> {{ __('interface.log_out') }} </button>
         </form>
     </div>
 @endsection

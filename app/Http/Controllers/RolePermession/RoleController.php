@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\RolePermession;
 
+use App\Models\Role;
+use App\Services\Admin\AdminRoleAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Melbedran\RolePermession\Models\Role;
 use Melbedran\RolePermession\Support\AbilityManager;
 
 class RoleController extends Controller
@@ -38,17 +41,18 @@ class RoleController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, AdminRoleAccess $access): RedirectResponse
     {
         Gate::authorize('roles.create');
 
         $data = $this->validated($request);
+        $access->authorizeAbilities($request->user('admin'), array_keys(array_filter($data['abilities'], fn ($type) => $type === 'allow')));
 
-        Role::createWithAbilities($data);
+        DB::transaction(fn () => Role::createWithAbilities($data));
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'roles.index')
-            ->with('role_permession_success', 'Role created successfully.');
+            ->with('role_permession_success', __('interface.role_created'));
     }
 
     public function edit(Role $role, AbilityManager $abilities): View
@@ -69,29 +73,34 @@ class RoleController extends Controller
         ]);
     }
 
-    public function update(Request $request, Role $role): RedirectResponse
+    public function update(Request $request, Role $role, AdminRoleAccess $access): RedirectResponse
     {
         Gate::authorize('roles.update');
 
         $data = $this->validated($request);
+        $access->authorizeRoleChange($request->user('admin'), $role, $data['abilities']);
 
-        $role->updateWithAbilities($data);
+        DB::transaction(fn () => $role->updateWithAbilities($data));
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'roles.index')
-            ->with('role_permession_success', 'Role updated successfully.');
+            ->with('role_permession_success', __('interface.role_updated'));
     }
 
-    public function destroy(Role $role): RedirectResponse
+    public function destroy(Request $request, Role $role, AdminRoleAccess $access): RedirectResponse
     {
         Gate::authorize('roles.delete');
+        $access->authorizeRoleChange($request->user('admin'), $role, []);
 
-        $role->abilities()->delete();
-        $role->delete();
+        DB::transaction(function () use ($role) {
+            DB::table(config('role-permession.tables.role_user'))->where('role_id', $role->id)->delete();
+            $role->abilities()->delete();
+            $role->delete();
+        });
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'roles.index')
-            ->with('role_permession_success', 'Role deleted successfully.');
+            ->with('role_permession_success', __('interface.role_deleted'));
     }
 
     /**
@@ -102,7 +111,7 @@ class RoleController extends Controller
         $catalog = array_keys(config('role-permession.abilities', []));
 
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', Rule::unique(config('role-permession.tables.roles'), 'name')->ignore($request->route('role'))],
             'abilities' => ['nullable', 'array'],
             'abilities.*' => ['in:allow,deny,inherit'],
         ]);
@@ -131,7 +140,7 @@ class RoleController extends Controller
                 ? str($code)->before('.')->headline()->toString()
                 : 'General';
 
-            $grouped[$group][$code] = $label;
+            $grouped[__('interface.permission_group_'.strtolower($group))][$code] = $label;
         }
 
         return $grouped;

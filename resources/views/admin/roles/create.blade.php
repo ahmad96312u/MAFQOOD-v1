@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Create role')
+@section('title', __('interface.create_role'))
 
 @section('content')
     @include('admin.roles._styles')
@@ -8,16 +8,16 @@
 
     <div class="rp-card">
         <div class="rp-card-head">
-            <h1>Create role</h1>
-            <a class="rp-btn rp-btn-secondary" href="{{ route($namePrefix.'roles.index') }}">Back</a>
+            <h1> {{ __('interface.create_role') }} </h1>
+            <a class="rp-btn rp-btn-secondary" href="{{ route($namePrefix.'roles.index') }}"> {{ __('interface.back') }} </a>
         </div>
         <div class="rp-card-body">
             <form method="POST" action="{{ route($namePrefix.'roles.store') }}">
                 @csrf
-                @include('role-permession::roles._form')
+                @include('admin.roles._form')
                 <div class="rp-footer-actions">
-                    <button type="submit" class="rp-btn rp-btn-primary">Create role</button>
-                    <a class="rp-btn rp-btn-secondary" href="{{ route($namePrefix.'roles.index') }}">Cancel</a>
+                    <button type="submit" class="rp-btn rp-btn-primary"> {{ __('interface.create_role') }} </button>
+                    <a class="rp-btn rp-btn-secondary" href="{{ route($namePrefix.'roles.index') }}"> {{ __('interface.cancel') }} </a>
                 </div>
             </form>
         </div>

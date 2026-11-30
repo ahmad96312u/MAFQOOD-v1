@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
+<html lang="{{ \Melbedran\Multira\Facades\Multira::getCurrentLocale() }}" dir="{{ \Melbedran\Multira\Facades\Multira::getCurrentLocaleDirection() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,7 @@
 </head>
 <body id="page-top" class="site-body {{ request()->routeIs('home') ? '' : 'site-interior' }} min-h-screen flex flex-col">
 
-    <a href="#site-content" class="site-skip-link">انتقل إلى المحتوى</a>
+    <a href="#site-content" class="site-skip-link"> {{ __('interface.skip_to_content') }} </a>
     @include('components.navbar')
 
     <main id="site-content" tabindex="-1" class="flex-1">
@@ -42,9 +42,7 @@
     @if(request()->routeIs('home'))
         <a href="{{ route('items.create') }}"
            class="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 bg-brand px-4 text-sm font-extrabold text-white shadow-lg transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus sm:right-6 sm:px-5">
-            <i class="fa-solid fa-plus text-[#efd8a8]" aria-hidden="true"></i>
-            انشر بلاغ
-        </a>
+            <i class="fa-solid fa-plus text-[#efd8a8]" aria-hidden="true"></i> {{ __('interface.post_a_report_3221a7') }} </a>
     @endif
 
     @auth
@@ -53,15 +51,16 @@
             <div class="flex items-start justify-between gap-3">
                 <a data-message-link class="min-w-0 flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-focus">
                     <strong data-message-sender class="block text-sm"></strong>
-                    <span class="mt-1 block text-xs text-brand-muted">أرسل لك رسالة جديدة</span>
+                    <span class="mt-1 block text-xs text-brand-muted"> {{ __('interface.sent_you_a_new_message') }} </span>
                     <span data-message-body class="mt-2 block truncate text-sm"></span>
-                    <span class="mt-2 block text-xs font-bold underline">افتح المحادثة</span>
+                    <span class="mt-2 block text-xs font-bold underline"> {{ __('interface.open_conversation') }} </span>
                 </a>
-                <button type="button" data-message-dismiss aria-label="إغلاق التنبيه" class="grid size-9 place-items-center rounded-lg hover:bg-[#e4efe8]">×</button>
+                <button type="button" data-message-dismiss aria-label="{{ __('interface.close_alert') }}" class="grid size-9 place-items-center rounded-lg hover:bg-[#e4efe8]">×</button>
             </div>
         </aside>
     @endauth
 
     @stack('scripts')
+<x-interface-translations />
 </body>
 </html>

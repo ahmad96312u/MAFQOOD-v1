@@ -41,7 +41,7 @@
     @elseif($type === 'password')
         <div class="site-password-control">
             <input type="password" {{ $control }}>
-            <button type="button" data-password-toggle="{{ $fieldId }}" aria-label="إظهار {{ $label }}" aria-pressed="false"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+            <button type="button" data-password-toggle="{{ $fieldId }}" aria-label="{{ __('interface.show_field', ['field' => $label]) }}" aria-pressed="false"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
         </div>
     @elseif($type === 'file')
         <input type="{{ $type }}" {{ $control }}>

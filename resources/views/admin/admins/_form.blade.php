@@ -1,55 +1,33 @@
-<div class="form-group">
-
-    <x-form.field type="text"  name="name" placeholder="ادخل اسم الموظف" label="اسم الموظف" :value="$admin->name" />
-</div>
-
-<div class="form-group">
-
-    <x-form.field type="email" name="email" placeholder="ادخل  البريد الإلكتروني" label=" البريد الإلكتروني"  :value="$admin->email" />
-</div>
-
-<div class="form-group">
-
-    <x-form.field type="password" name="password" placeholder="*********" label="  كلمة المرور"
-        :value="$admin->password" />
-</div>
-<div class="form-group">
-
-    <x-form.field type="password" name="password_confirmation" placeholder="*********" label=" تاكيد كلمة المرور "
-        :value="$admin->password_confirmation" />
-</div>
-
-{{-- <div class="for-group mb-3">
-
-    <x-form.select label="حالة النشط" name="status" :options="[
-        'active' => 'نشط',
-        'inactive' => 'غير نشط'
-    ]"
-    :selected="$admin->status ?? 'active'" />
-
-</div> --}}
-<div class="form-group">
-    <label for="super_admin">الصلاحية العامة</label>
-    <input type="hidden" name="super_admin" value="0" >
-    <input type="checkbox" name="super_admin" value="1" {{ old('super_admin',$admin->super_admin) ? 'checked' : '' }}>
-</div>
-<div class="form-group">
-
-    @forelse ( $roles as $role )
-        <input
-        class="mr-2"
-        type="checkbox"
-        name="roles[]"
-        value="{{ $role->id }}"
-        @checked($admin->roles->contains('id', $role->id))
-
-
-
-        >
-        <label >{{ $role->name }}</label>
+<x-form.field name="name" label="{{ __('interface.employee_name') }}" :value="$admin->name" maxlength="255" required />
+<x-form.field name="email" type="email" label="{{ __('interface.email_address') }}" :value="$admin->email" dir="ltr" maxlength="255" required />
+<x-form.field name="password" type="password" label="{{ __('interface.password') }}" autocomplete="new-password"
+    :required="!$admin->exists" :hint="$admin->exists ? __('interface.leave_blank_to_keep_the_current_password') : null" />
+<x-form.field name="password_confirmation" type="password" label="{{ __('interface.confirm_password') }}" autocomplete="new-password" :required="!$admin->exists" />
+<x-form.field name="status" type="select" label="{{ __('interface.account_status') }}">
+    <option value="active" @selected(old('status', $admin->status) === 'active')> {{ __('interface.active') }} </option>
+    <option value="inactive" @selected(old('status', $admin->status) === 'inactive')> {{ __('interface.inactive') }} </option>
+</x-form.field>
+@if(auth('admin')->user()->super_admin)
+    <div class="site-field">
+        <input type="hidden" name="super_admin" value="0">
+        <label for="admin-super-admin">
+            <input id="admin-super-admin" type="checkbox" name="super_admin" value="1" @checked(old('super_admin', $admin->super_admin))> {{ __('interface.super_admin_all_permissions_without_role_restrictions') }} </label>
+        @error('super_admin')<p class="admin-field-error">{{ $message }}</p>@enderror
+    </div>
+@endif
+<fieldset class="site-field">
+    <legend class="site-field-label"> {{ __('interface.roles') }} </legend>
+    <p> {{ __('interface.the_account_receives_the_permissions_allowed_by_its') }} </p>
+    <input type="hidden" name="roles_present" value="1">
+    @forelse($roles as $role)
+        <label for="admin-role-{{ $role->id }}">
+            <input id="admin-role-{{ $role->id }}" type="checkbox" name="roles[]" value="{{ $role->id }}"
+                @checked(in_array($role->id, old('roles', $admin->roles->modelKeys())))>
+            {{ $role->name }}
+        </label>
     @empty
-
+        <p> {{ __('interface.no_roles_yet_create_a_role_and_set') }} </p>
     @endforelse
-</div>
-
-</div>
+    @error('roles')<p class="admin-field-error">{{ $message }}</p>@enderror
+    @error('roles.*')<p class="admin-field-error">{{ $message }}</p>@enderror
+</fieldset>

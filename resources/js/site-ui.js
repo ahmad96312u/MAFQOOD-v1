@@ -1,3 +1,4 @@
+import { translate } from './i18n.js';
 import './report-wizard.js';
 
 // Progressive enhancement for public forms and item galleries only.
@@ -21,7 +22,7 @@ document.querySelectorAll('[data-site-upload]').forEach((input) => {
     input.after(status);
     input.addEventListener('change', () => {
         status.textContent = input.files.length
-            ? `الملفات المختارة: ${Array.from(input.files, (file) => file.name).join('، ')}`
+            ? translate('selected_files', { files: Array.from(input.files, (file) => file.name).join(translate('list_separator')) })
             : '';
     });
 });
@@ -34,7 +35,7 @@ document.querySelectorAll('.site-interior main form, .site-public-guest form').f
         pendingButtons.set(button, Array.from(button.childNodes));
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
-        button.textContent = 'جارٍ التنفيذ…';
+        button.textContent = translate('working');
     });
 });
 

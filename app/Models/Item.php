@@ -12,7 +12,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Item extends Model
 {
-    use HasFactory, SoftDeletes;
+    use \App\Models\Concerns\HasSharedTranslations, HasFactory, SoftDeletes;
+
+    public function getTranslatableAttributes(): array
+    {
+        return ['title', 'description'];
+    }
 
     protected $fillable = [
         'user_id', 'category_id', 'region_id', 'type', 'title',

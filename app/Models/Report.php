@@ -10,7 +10,7 @@ class Report extends Model
 {
     protected $fillable = [
         'user_id', 'reportable_type', 'reportable_id', 'reason',
-        'details', 'status', 'admin_note', 'reviewed_by', 'reviewed_at',
+        'details', 'status', 'admin_note', 'reviewed_by', 'reviewed_by_admin_id', 'reviewed_at',
     ];
 
     protected $casts = ['reviewed_at' => 'datetime'];
@@ -30,8 +30,13 @@ class Report extends Model
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
+    public function adminReviewer(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'reviewed_by_admin_id');
+    }
+
     public function getReasonLabelAttribute(): string
     {
-        return __('messages.report_reasons.' . $this->reason);
+        return __('messages.report_reasons.'.$this->reason);
     }
 }

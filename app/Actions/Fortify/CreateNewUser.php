@@ -27,8 +27,8 @@ class CreateNewUser implements CreatesNewUsers
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'password' => $this->passwordRules(),
         ], [], [
-            'father_name' => 'اسم الأب', 'birth_date' => 'تاريخ الميلاد',
-            'region_id' => 'المحافظة', 'district' => 'المنطقة / الحي', 'avatar' => 'الصورة الشخصية',
+            'father_name' => __('interface.fathers_name'), 'birth_date' => __('interface.date_of_birth'),
+            'region_id' => __('interface.governorate'), 'district' => __('interface.area_neighborhood'), 'avatar' => __('interface.profile_photo'),
         ])->validate();
 
         $avatar = null;
@@ -36,7 +36,7 @@ class CreateNewUser implements CreatesNewUsers
             if (! empty($data['avatar'])) {
                 $avatar = $data['avatar']->store('avatars', 'public');
                 if ($avatar === false) {
-                    throw new \RuntimeException('تعذر حفظ الصورة الشخصية. يرجى المحاولة مجدداً.');
+                    throw new \RuntimeException(__('interface.unable_to_save_the_profile_photo_please_try'));
                 }
             }
 
@@ -48,7 +48,6 @@ class CreateNewUser implements CreatesNewUsers
                     'district' => $data['district'] ?? null, 'avatar' => $avatar,
                     'password' => Hash::make($data['password']), 'locale' => app()->getLocale(),
                 ]);
-                $user->assignRole('user');
 
                 return $user;
             });

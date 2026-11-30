@@ -6,7 +6,7 @@
     <div class="relative aspect-[4/3] overflow-hidden bg-stone-100">
         @if($item->images->isNotEmpty())
             <img src="{{ asset('storage/' . $item->images->first()->path) }}"
-                 alt="{{ $item->title }}"
+                 alt="{{ $item->getTranslation('title') }}"
                  loading="lazy" width="640" height="480"
                  class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]">
         @else
@@ -33,10 +33,10 @@
         </div>
 
         <h3 class="line-clamp-2 text-lg font-bold leading-7 text-slate-900 transition group-hover:text-teal-800">
-            {{ $item->title }}
+            {{ $item->getTranslation('title') }}
         </h3>
         <p class="mt-1.5 line-clamp-2 min-h-12 text-sm leading-6 text-slate-600">
-            {{ $item->description }}
+            {{ $item->getTranslation('description') }}
         </p>
 
         <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
@@ -50,7 +50,7 @@
                 <i class="fa-regular fa-clock text-slate-400" aria-hidden="true"></i>
                 @if($showEventDate && $item->event_date)
                     <time datetime="{{ $item->event_date->format('Y-m-d') }}">
-                        {{ $item->type === 'lost' ? 'فُقد في' : 'عُثر عليه في' }} {{ $item->event_date->format('d/m/Y') }}
+                        {{ $item->type === 'lost' ? __('interface.lost_on') : __('interface.found_on') }} {{ $item->event_date->format('d/m/Y') }}
                     </time>
                 @else
                     {{ $item->created_at->diffForHumans() }}
@@ -59,7 +59,7 @@
         </div>
 
         <div class="mt-4 flex items-center justify-between text-sm font-semibold text-teal-700">
-            <span>عرض التفاصيل</span>
+            <span> {{ __('interface.view_details') }} </span>
             <i class="fa-solid fa-arrow-left transition group-hover:-translate-x-1" aria-hidden="true"></i>
         </div>
     </div>

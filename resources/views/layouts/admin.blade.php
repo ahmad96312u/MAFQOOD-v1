@@ -4,66 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'لوحة التحكم') - {{ __('messages.app_name') }} للإدارة</title>
+    <title>@yield('title', __('interface.dashboard')) - {{ __('messages.app_name') }} {{ __('interface.admin_suffix') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     @include('admin.partials.styles')
     @stack('styles')
 </head>
 <body class="admin-body">
-<a href="#admin-content" class="admin-skip">انتقل إلى المحتوى</a>
+<a href="#admin-content" class="admin-skip"> {{ __('interface.skip_to_content') }} </a>
 <div class="admin-shell">
-    <aside class="admin-sidebar" id="admin-navigation" aria-label="القائمة الرئيسية">
+    <aside class="admin-sidebar" id="admin-navigation" aria-label="{{ __('interface.main_navigation') }}">
         <a href="{{ route('admin.dashboard') }}" class="admin-brand">
             <span class="admin-brand-logo"><img src="{{ asset('images/luqya-sham-logo.png') }}" alt="" width="1536" height="1024"></span>
-            <span><strong>{{ __('messages.app_name') }}</strong><small>مساحة الإدارة</small></span>
+            <span><strong>{{ __('messages.app_name') }}</strong><small> {{ __('interface.admin_workspace') }} </small></span>
         </a>
-        <div class="admin-nav-caption">إدارة المنصة</div>
-        <nav class="admin-nav" aria-label="أقسام الإدارة">
-            {{-- @foreach([
-                ['admin.dashboard', 'admin.dashboard', 'fa-chart-pie', 'نظرة عامة', 'متابعة أداء المنصة'],
-                ['admin.site-reports.index', 'admin.site-reports.*', 'fa-chart-column', 'تقارير الموقع', 'الإحصاءات وتصدير Excel'],
-                ['admin.users.index', 'admin.users.*', 'fa-users', 'المستخدمون', 'الحسابات والصلاحيات'],
-                ['admin.items.index', 'admin.items.*', 'fa-box-open', 'الإعلانات', 'المفقودات والموجودات'],
-                ['admin.categories.index', 'admin.categories.*', 'fa-layer-group', 'التصنيفات', 'تنظيم محتوى المنصة'],
-                ['admin.reports.index', 'admin.reports.*', 'fa-shield-halved', 'البلاغات', 'المراجعة وحماية المجتمع'],
-            ] as [$route, $pattern, $icon, $label, $description])
-                <a href="{{ route($route) }}" class="admin-nav-link {{ request()->routeIs($pattern) ? 'is-active' : '' }}" @if(request()->routeIs($pattern)) aria-current="page" @endif>
-                    <i class="fa-solid {{ $icon }}" aria-hidden="true"></i>
-                    <span><strong>{{ $label }}</strong><small>{{ $description }}</small></span>
-                    @if(request()->routeIs($pattern))<span class="admin-nav-dot" aria-hidden="true"></span>@endif
-                </a>
-            @endforeach --}}
+        <div class="admin-nav-caption"> {{ __('interface.administration') }} </div>
+        <nav class="admin-nav" aria-label="{{ __('interface.administration_sections') }}">
             <x-nav/>
         </nav>
         <div class="admin-sidebar-bottom">
-            <div class="admin-purpose"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><strong>كل عودة، بداية حكاية.</strong><p>مساحة أكثر أماناً تجمع المفقودات بأصحابها.</p></div>
-            <a href="{{ route('home') }}" class="admin-site-link"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> زيارة الموقع</a>
-            <span class="admin-sidebar-note">{{ __('messages.app_name') }} · لوحة الإدارة</span>
+            <div class="admin-purpose"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><strong> {{ __('interface.every_return_starts_a_new_story') }} </strong><p> {{ __('interface.a_safer_place_to_reunite_lost_belongings_with') }} </p></div>
+            <a href="{{ route('home') }}" class="admin-site-link"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> {{ __('interface.visit_website') }} </a>
+            <span class="admin-sidebar-note">{{ __('messages.app_name') }} · {{ __('interface.admin_panel') }}</span>
         </div>
     </aside>
     <div class="admin-workspace">
         <header class="admin-topbar">
             <div class="admin-topbar-start">
-                <button class="admin-menu-button admin-icon-button" type="button" aria-label="فتح قائمة الإدارة" aria-controls="admin-navigation" aria-expanded="false" data-admin-menu><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-                <a href="{{ route('admin.dashboard') }}" class="admin-breadcrumb-home">الإدارة</a><span class="admin-breadcrumb-divider" aria-hidden="true">/</span><span>@yield('title', 'لوحة التحكم')</span>
+                <button class="admin-menu-button admin-icon-button" type="button" aria-label="{{ __('interface.open_admin_navigation') }}" aria-controls="admin-navigation" aria-expanded="false" data-admin-menu><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+                <a href="{{ route('admin.dashboard') }}" class="admin-breadcrumb-home"> {{ __('interface.administration_b95f94') }} </a><span class="admin-breadcrumb-divider" aria-hidden="true">/</span><span>@yield('title', __('interface.dashboard'))</span>
             </div>
             <div class="admin-topbar-actions">
                 <span class="admin-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ now()->format('Y / m / d') }}</span>
-                <div class="admin-account">@if(auth()->user()->avatar)<img src="{{ auth()->user()->avatarUrl() }}" width="40" height="40" alt="">@else<span class="admin-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>@endif<span><strong>{{ auth()->user()->name }}</strong><small>إدارة المنصة</small></span></div>
-                <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="admin-icon-button admin-logout" aria-label="تسجيل الخروج" title="تسجيل الخروج"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i></button></form>
+                <div class="admin-account"><span class="admin-avatar" aria-hidden="true">{{ mb_substr(auth('admin')->user()->name, 0, 1) }}</span><span><strong>{{ auth('admin')->user()->name }}</strong><small>{{ auth('admin')->user()->super_admin ? __('interface.super_admin') : __('interface.admin_with_limited_permissions') }}</small></span></div>
+                <form method="POST" action="{{ route('admin.logout') }}">@csrf<button type="submit" class="admin-icon-button admin-logout" aria-label="{{ __('interface.log_out') }}" title="{{ __('interface.log_out') }}"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i></button></form>
             </div>
         </header>
         <main id="admin-content" class="admin-content" tabindex="-1">
-            <div class="admin-page-heading"><div><p class="admin-page-kicker">{{ __('messages.app_name') }} / مساحة الإدارة</p><h1>@yield('title', 'لوحة التحكم')</h1><p>@yield('description', 'أدر تفاصيل المنصة، وتابع ما يحتاج إلى اهتمامك من مكان واحد.')</p></div><a href="{{ route('home') }}" class="admin-button admin-button-secondary"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> عرض الموقع</a></div>
+            <div class="admin-page-heading"><div><p class="admin-page-kicker">{{ __('messages.app_name') }} / {{ __('interface.admin_workspace') }}</p><h1>@yield('title', __('interface.dashboard'))</h1><p>@yield('description', __('interface.manage_the_platform_and_keep_track_of_what'))</p></div><a href="{{ route('home') }}" class="admin-button admin-button-secondary"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> {{ __('interface.view_website') }} </a></div>
             @if(session('success'))<div class="admin-alert admin-alert-success" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ session('success') }}</div>@endif
             @if(session('error'))<div class="admin-alert admin-alert-error" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>{{ session('error') }}</div>@endif
             @yield('content')
         </main>
-        <footer class="admin-footer"><span>{{ __('messages.app_name') }} · نقرّب المسافات، ونعيد الأمانات.</span><span>إدارة المنصة</span></footer>
+        <footer class="admin-footer"><span>{{ __('messages.app_name') }} · {{ __('interface.footer_tagline') }}</span><span> {{ __('interface.administration') }} </span></footer>
     </div>
 </div>
 @include('admin.partials.scripts')
 @stack('scripts')
+<x-interface-translations />
 </body>
 </html>

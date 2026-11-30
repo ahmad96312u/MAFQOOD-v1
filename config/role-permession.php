@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Role;
+use Melbedran\RolePermession\Models\RoleAbility;
+
 return [
 
     /*
@@ -8,35 +11,35 @@ return [
     |--------------------------------------------------------------------------
     */
     'abilities' => [
-        'roles.view' => 'View Roles',
-        'roles.create' => 'Create Roles',
-        'roles.update' => 'Update Roles',
-        'roles.delete' => 'Delete Roles',
+        'roles.view' => 'interface.ability_roles_view',
+        'roles.create' => 'interface.ability_roles_create',
+        'roles.update' => 'interface.ability_roles_update',
+        'roles.delete' => 'interface.ability_roles_delete',
 
-        //categories
-        'categories.view' => 'View Categories',
-        'categories.create' => 'Create Categories',
-        'categories.update' => 'Update Categories',
-        'categories.delete' => 'Delete Categories',
-        //admins
-        'admins.view' => 'View Admins',
-        'admins.create' => 'Create Admins',
-        'admins.update' => 'Update Admins',
-        'admins.delete' => 'Delete Admins',
-        //items
-        'items.view' => 'View Items',
-        'items.update' => 'Update Items',
-        'items.delete' => 'Delete Items',
-        //users
-        'users.view' => 'View Users',
-        'users.update' => 'Update Users',
-        'users.delete' => 'Delete Users',
-        //reports
-        'reports.view' => 'View Reports',
-        'reports.update' => 'Update Reports',
-        //sitereports
-        'sitereports.view' => 'View Site Reports',
-        'sitereports.export' => 'Export Site Reports',
+        // categories
+        'categories.view' => 'interface.ability_categories_view',
+        'categories.create' => 'interface.ability_categories_create',
+        'categories.update' => 'interface.ability_categories_update',
+        'categories.delete' => 'interface.ability_categories_delete',
+        // admins
+        'admins.view' => 'interface.ability_admins_view',
+        'admins.create' => 'interface.ability_admins_create',
+        'admins.update' => 'interface.ability_admins_update',
+        'admins.delete' => 'interface.ability_admins_delete',
+        // items
+        'items.view' => 'interface.ability_items_view',
+        'items.update' => 'interface.ability_items_update',
+        'items.delete' => 'interface.ability_items_delete',
+        // users
+        'users.view' => 'interface.ability_users_view',
+        'users.update' => 'interface.ability_users_update',
+        'users.delete' => 'interface.ability_users_delete',
+        // reports
+        'reports.view' => 'interface.ability_reports_view',
+        'reports.update' => 'interface.ability_reports_update',
+        // sitereports
+        'sitereports.view' => 'interface.ability_sitereports_view',
+        'sitereports.export' => 'interface.ability_sitereports_export',
     ],
 
     /*
@@ -47,8 +50,8 @@ return [
     'super_admin_column' => 'super_admin',
 
     'models' => [
-        'role' => Melbedran\RolePermession\Models\Role::class,
-        'role_ability' => Melbedran\RolePermession\Models\RoleAbility::class,
+        'role' => Role::class,
+        'role_ability' => RoleAbility::class,
     ],
 
     'tables' => [
@@ -84,7 +87,7 @@ return [
     'ui' => [
         'enabled' => true,
         'prefix' => 'admin/roles',
-        'middleware' => ['web', 'auth:admin'],
+        'middleware' => ['web', 'auth:admin', 'admin.active'],
         'route_name_prefix' => 'role-permession.',
     ],
 

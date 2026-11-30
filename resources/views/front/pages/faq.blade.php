@@ -1,24 +1,24 @@
 @extends('layouts.app')
 
-@section('title', 'الأسئلة الشائعة')
+@section('title', __('pages.faq'))
 
 @section('content')
 <div class="bg-primary-600 text-white py-16">
     <div class="max-w-4xl mx-auto px-4 text-center">
-        <h1 class="text-4xl font-bold mb-3">الأسئلة الشائعة</h1>
-        <p class="text-white/80">إجابات على أكثر ما يسأل عنه المستخدمون</p>
+        <h1 class="text-4xl font-bold mb-3"> {{ __('pages.faq') }} </h1>
+        <p class="text-white/80"> {{ __('pages.faq_intro') }} </p>
     </div>
 </div>
 
 <div class="max-w-4xl mx-auto px-4 py-12 space-y-4">
     @php
         $faqs = [
-            ['q' => 'هل استخدام المنصة مجاني؟', 'a' => 'نعم، جميع خدمات ' . __('messages.app_name') . ' مجانية تمامًا.'],
-            ['q' => 'كيف أضمن أن الشخص الذي يتواصل معي هو صاحب الشيء الحقيقي؟', 'a' => 'لا تشارك تفاصيل دقيقة عن الشيء في البلاغ. اسأل الطرف الآخر عنها قبل الاتفاق.'],
-            ['q' => 'ماذا أفعل إذا وجدت شيئًا في الشارع؟', 'a' => 'انشر بلاغاً من نوع "موجود" مع وصف عام، واترك صاحبه يتواصل معك ويصف التفاصيل.'],
-            ['q' => 'هل بياناتي الشخصية محمية؟', 'a' => 'نعم. لا نعرض رقم هاتفك أو بريدك الإلكتروني علنًا.'],
-            ['q' => 'كيف أبلغ عن بلاغ مخالف؟', 'a' => 'افتح صفحة البلاغ واضغط على "الإبلاغ عن محتوى مخالف"، ثم اختر السبب وأرسل.'],
-            ['q' => 'ماذا يعني "تم الاسترجاع"؟', 'a' => 'هي حالة تُعلّم بها بلاغك بعد استعادة الشيء.'],
+            ['q' => __('pages.faq_free'), 'a' => __('pages.faq_free_answer', ['app' => __('messages.app_name')])],
+            ['q' => __('pages.faq_owner'), 'a' => __('pages.faq_owner_answer')],
+            ['q' => __('pages.faq_found'), 'a' => __('pages.faq_found_answer')],
+            ['q' => __('pages.faq_private'), 'a' => __('pages.faq_private_answer')],
+            ['q' => __('pages.faq_report'), 'a' => __('pages.faq_report_answer')],
+            ['q' => __('pages.faq_returned'), 'a' => __('pages.faq_returned_answer')],
         ];
     @endphp
 

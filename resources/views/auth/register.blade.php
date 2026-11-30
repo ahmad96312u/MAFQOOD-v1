@@ -1,46 +1,46 @@
 @extends('layouts.guest')
-@section('title', 'إنشاء حساب')
+@section('title', __('interface.create_an_account'))
 @section('content')
 <div class="signup-intro">
     <span class="signup-symbol" aria-hidden="true"><i class="fa-solid fa-hand-holding-heart"></i></span>
-    <h1>خلّينا نرجّع الضايع لأصحابه.</h1>
-    <p>أنشئ حسابك لتنشر بلاغاتك وتتواصل مع أصحاب الأغراض.</p>
+    <h1> {{ __('interface.lets_help_lost_belongings_find_their_owners') }} </h1>
+    <p> {{ __('interface.create_an_account_to_post_reports_and_contact') }} </p>
 </div>
 @if($errors->any())
-    <div role="alert" tabindex="-1" data-site-errors class="signup-error-summary">راجع الحقول المعلّمة تحت، وعدّلها لتكمل إنشاء الحساب.</div>
+    <div role="alert" tabindex="-1" data-site-errors class="signup-error-summary"> {{ __('interface.review_the_highlighted_fields_below_to_complete_registration') }} </div>
 @endif
 <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data" class="signup-form signup-registration">
     @csrf
     <fieldset class="signup-section">
-        <legend>البيانات الشخصية</legend>
-        <p class="signup-section-description">الاسم واسم الأب وتاريخ الميلاد مطلوبة لإكمال التسجيل.</p>
-        <x-form.field name="name" label="الاسم الكامل" autocomplete="name" maxlength="255" placeholder="مثلًا محمد أحمد" required />
-        <x-form.field name="father_name" label="اسم الأب" maxlength="255" placeholder="اسم الأب" required />
-        <x-form.field name="birth_date" label="تاريخ الميلاد" type="date" autocomplete="bday" :max="now()->toDateString()" required />
+        <legend> {{ __('interface.personal_information') }} </legend>
+        <p class="signup-section-description"> {{ __('interface.your_name_fathers_name_and_date_of_birth') }} </p>
+        <x-form.field name="name" label="{{ __('interface.full_name') }}" autocomplete="name" maxlength="255" placeholder="{{ __('interface.for_example_mohammad_ahmad') }}" required />
+        <x-form.field name="father_name" label="{{ __('interface.fathers_name') }}" maxlength="255" placeholder="{{ __('interface.fathers_name') }}" required />
+        <x-form.field name="birth_date" label="{{ __('interface.date_of_birth') }}" type="date" autocomplete="bday" :max="now()->toDateString()" required />
     </fieldset>
 
     <fieldset class="signup-section">
-        <legend>بيانات الحساب</legend>
-        <x-form.field name="email" label="البريد الإلكتروني" type="email" autocomplete="email" dir="ltr" maxlength="255" placeholder="name@example.com" required />
-        <x-form.field name="phone" label="رقم الهاتف (اختياري)" type="tel" autocomplete="tel" dir="ltr" maxlength="20" placeholder="+963 9XX XXX XXX" />
-        <x-form.field name="password" label="كلمة المرور" type="password" autocomplete="new-password" minlength="8" hint="استخدم 8 أحرف على الأقل." required />
-        <x-form.field name="password_confirmation" label="تأكيد كلمة المرور" type="password" autocomplete="new-password" minlength="8" required />
+        <legend> {{ __('interface.account_information') }} </legend>
+        <x-form.field name="email" label="{{ __('interface.email_address') }}" type="email" autocomplete="email" dir="ltr" maxlength="255" placeholder="name@example.com" required />
+        <x-form.field name="phone" label="{{ __('interface.phone_number_optional') }}" type="tel" autocomplete="tel" dir="ltr" maxlength="20" placeholder="+963 9XX XXX XXX" />
+        <x-form.field name="password" label="{{ __('interface.password') }}" type="password" autocomplete="new-password" minlength="8" hint="{{ __('interface.use_at_least_8_characters') }}" required />
+        <x-form.field name="password_confirmation" label="{{ __('interface.confirm_password') }}" type="password" autocomplete="new-password" minlength="8" required />
     </fieldset>
 
     <fieldset class="signup-section">
-        <legend>الموقع والصورة <small>اختياري</small></legend>
-        <p class="signup-section-description">يمكنك ترك هذه البيانات فارغة وإنشاء حسابك.</p>
-        <x-form.field name="region_id" label="المحافظة" type="select" autocomplete="address-level1">
-            <option value="">اختر المحافظة</option>
+        <legend> {{ __('interface.location_and_photo') }} <small> {{ __('interface.optional') }} </small></legend>
+        <p class="signup-section-description"> {{ __('interface.you_can_leave_these_fields_blank_and_create') }} </p>
+        <x-form.field name="region_id" label="{{ __('interface.governorate') }}" type="select" autocomplete="address-level1">
+            <option value=""> {{ __('interface.choose_governorate') }} </option>
             @foreach($governorates as $governorate)
                 <option value="{{ $governorate->id }}" @selected(old('region_id') == $governorate->id)>{{ $governorate->name }}</option>
             @endforeach
         </x-form.field>
-        <x-form.field name="district" label="المنطقة / الحي" autocomplete="address-level2" maxlength="120" placeholder="مثلًا: المزة" hint="اكتب المنطقة أو الحي دون عنوانك التفصيلي." />
-        <x-form.field name="avatar" label="الصورة الشخصية" type="file" accept="image/jpeg,image/png,image/webp" hint="JPG أو PNG أو WebP، بحد أقصى 2 ميغابايت." data-site-upload />
+        <x-form.field name="district" label="{{ __('interface.area_neighborhood') }}" autocomplete="address-level2" maxlength="120" placeholder="{{ __('interface.for_example_al_mazzeh') }}" hint="{{ __('interface.enter_the_area_or_neighborhood_without_your_full') }}" />
+        <x-form.field name="avatar" label="{{ __('interface.profile_photo') }}" type="file" accept="image/jpeg,image/png,image/webp" hint="{{ __('interface.jpg_png_or_webp_up_to_2_mb') }}" data-site-upload />
     </fieldset>
-    <p class="signup-privacy">تعرّف على طريقة استخدام بياناتك في <a href="{{ route('privacy') }}">سياسة الخصوصية</a>.</p>
-    <button type="submit" class="signup-submit">إنشاء الحساب <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-    <p class="signup-login">عندك حساب؟ <a href="{{ route('login') }}">تسجيل الدخول</a></p>
+    <p class="signup-privacy"> {{ __('interface.learn_how_we_use_your_information_in_our') }} <a href="{{ route('privacy') }}"> {{ __('interface.privacy_policy') }} </a>.</p>
+    <button type="submit" class="signup-submit"> {{ __('interface.create_account') }} <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+    <p class="signup-login"> {{ __('interface.already_have_an_account') }} <a href="{{ route('login') }}"> {{ __('interface.log_in') }} </a></p>
 </form>
 @endsection

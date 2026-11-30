@@ -2,102 +2,61 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ReportAction;
 use App\Http\Controllers\Controller;
 use App\Models\Report;
-use App\Notifications\ReportStatusChanged;
+use App\Services\Admin\AdminReportReview;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+
 class ReportController extends Controller
 {
     public function index(Request $request)
     {
         Gate::authorize('reports.view');
-        $query = Report::with(['user', 'reportable'])->latest();
-
-        if ($status = $request->input('status')) {
-            $query->where('status', $status);
-        }
-
-        if ($reason = $request->input('reason')) {
-            $query->where('reason', $reason);
-        }
-
-        $reports = $query->paginate(20)->withQueryString();
+        $filters = $request->validate([
+            'status' => ['nullable', Rule::in(['pending', 'reviewed', 'accepted', 'rejected'])],
+            'reason' => ['nullable', Rule::in(['spam', 'fraud', 'wrong_category', 'offensive', 'duplicate', 'other'])],
+        ]);
+        $reports = Report::with(['user', 'reportable'])->latest()
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['reason'] ?? null, fn ($query, $reason) => $query->where('reason', $reason))
+            ->paginate(20)->withQueryString();
 
         return view('admin.reports.index', compact('reports'));
     }
 
-
     public function show(Report $report)
     {
         Gate::authorize('reports.view');
-        $report->load(['user', 'reportable', 'reviewer']);
+        $report->load(['user', 'reportable', 'adminReviewer']);
+
         return view('admin.reports.show', compact('report'));
     }
 
-    public function update(Request $request, Report $report)
+    public function update(Request $request, Report $report, AdminReportReview $review)
     {
         Gate::authorize('reports.update');
         $data = $request->validate([
-            'status' => ['required', 'in:pending,reviewed,accepted,rejected'],
+            'status' => ['required', Rule::in(['pending', 'reviewed', 'accepted', 'rejected'])],
             'admin_note' => ['nullable', 'string', 'max:1000'],
         ]);
+        $review->review($report, $request->user('admin'), $data);
 
-        $data['reviewed_by'] = auth()->id();
-        $data['reviewed_at'] = now();
-
-        $report->update($data);
-
-        // إشعار صاحب البلاغ
-        if ($report->user) {
-            $report->user->notify(new ReportStatusChanged($report, $data['status']));
-        }
-
-        return redirect()->route('admin.reports.index')->with('success', 'تم تحديث البلاغ');
+        return redirect()->route('admin.reports.index')->with('success', __('interface.report_updated'));
     }
 
-    public function action(Request $request, Report $report)
+    public function action(Request $request, Report $report, AdminReportReview $review)
     {
-        $request->validate([
-            'action' => ['required', 'in:hide_item,delete_item,dismiss'],
-        ]);
-
-        switch ($request->input('action')) {
-            case 'hide_item':
-                if ($report->reportable_type === \App\Models\Item::class) {
-                    $report->reportable->update(['status' => 'hidden']);
-                }
-                $report->update([
-                    'status' => 'accepted',
-                    'reviewed_by' => auth()->id(),
-                    'reviewed_at' => now(),
-                ]);
-                break;
-
-            case 'delete_item':
-                if ($report->reportable_type === \App\Models\Item::class) {
-                    $report->reportable->delete();
-                }
-                $report->update([
-                    'status' => 'accepted',
-                    'reviewed_by' => auth()->id(),
-                    'reviewed_at' => now(),
-                ]);
-                break;
-
-            case 'dismiss':
-                $report->update([
-                    'status' => 'rejected',
-                    'reviewed_by' => auth()->id(),
-                    'reviewed_at' => now(),
-                ]);
-                break;
+        Gate::authorize('reports.update');
+        $data = $request->validate(['action' => ['required', Rule::enum(ReportAction::class)]]);
+        $action = ReportAction::from($data['action']);
+        if ($action->itemAbility() !== null) {
+            Gate::authorize($action->itemAbility());
         }
+        $review->review($report, $request->user('admin'), [], $action);
 
-        if ($report->user) {
-            $report->user->notify(new ReportStatusChanged($report, $report->fresh()->status));
-        }
-
-        return redirect()->route('admin.reports.index')->with('success', 'تم تنفيذ الإجراء');
+        return redirect()->route('admin.reports.index')->with('success', __('interface.action_completed'));
     }
 }

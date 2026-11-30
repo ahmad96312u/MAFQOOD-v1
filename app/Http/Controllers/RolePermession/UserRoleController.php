@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\RolePermession;
 
+use App\Models\Admin;
+use App\Models\Role;
+use App\Services\Admin\AdminRoleAccess;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -9,8 +12,6 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
-use Melbedran\RolePermession\Models\Role;
-use app\Models\Admin;
 
 class UserRoleController extends Controller
 {
@@ -43,7 +44,7 @@ class UserRoleController extends Controller
         ]);
     }
 
-    public function update(Request $request, int|string $user): RedirectResponse
+    public function update(Request $request, int|string $user, AdminRoleAccess $access): RedirectResponse
     {
         Gate::authorize('roles.update');
 
@@ -55,15 +56,13 @@ class UserRoleController extends Controller
         /** @var Model $model */
         $model = $this->userModel()::query()->findOrFail($user);
 
-        if (! method_exists($model, 'roles')) {
-            abort(422, 'User model must use the HasRoles trait.');
-        }
+        $access->authorizeAssignment($request->user('admin'), $model, $data['roles'] ?? []);
 
         $model->roles()->sync($data['roles'] ?? []);
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'users.index')
-            ->with('role_permession_success', 'User roles updated successfully.');
+            ->with('role_permession_success', __('interface.roles_updated'));
     }
 
     /** @return class-string<Model> */

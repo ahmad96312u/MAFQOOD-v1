@@ -2,10 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\User;
-use App\Models\Role;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
@@ -15,7 +13,11 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
+        User::firstOrCreate(
             ['email' => 'admin@mafqood.com'],
             [
                 'name' => 'مستخدم تجريبي',

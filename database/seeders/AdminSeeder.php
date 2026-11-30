@@ -10,21 +10,20 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
 
-
-          Admin::create([
+        Admin::firstOrCreate(['email' => 'ammar@gmail.com'], [
             'name' => 'Admin',
-            'email' => 'ammar@gmail.com',
             'password' => Hash::make('123456789'),
             'super_admin' => true, // 1 // 0
         ]);
-          Admin::create([
-            'name' => 'Second Admin',
-            'email' => 'secondadmin@gmail.com',
+        Admin::firstOrCreate(['email' => 'khaledalahmad171@gmail.com'], [
+            'name' => 'Ahmad Admin',
             'password' => Hash::make('123456789'),
-            'super_admin' => false, // 1 // 0
+            'super_admin' => true, // 1 // 0
         ]);
-
 
     }
 }

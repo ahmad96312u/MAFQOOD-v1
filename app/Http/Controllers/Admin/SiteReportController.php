@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SiteReportRequest;
-use App\Services\SiteReport;
+use App\Services\Admin\SiteReport;
 use App\Support\XlsxExport;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
 class SiteReportController extends Controller
 {
     public function index(SiteReportRequest $request): View

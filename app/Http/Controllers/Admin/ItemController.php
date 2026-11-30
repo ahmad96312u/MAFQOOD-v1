@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+
 class ItemController extends Controller
 {
     public function index(Request $request)
@@ -40,6 +41,7 @@ class ItemController extends Controller
     {
         Gate::authorize('items.view');
         $item->load(['user', 'category', 'region', 'images', 'reports']);
+
         return view('admin.items.show', compact('item'));
     }
 
@@ -47,6 +49,7 @@ class ItemController extends Controller
     {
         Gate::authorize('items.update');
         $categories = Category::all();
+
         return view('admin.items.edit', compact('item', 'categories'));
     }
 
@@ -61,23 +64,27 @@ class ItemController extends Controller
         ]);
 
         $item->update($data);
-        return redirect()->route('admin.items.index')->with('success', 'تم تحديث الإعلان');
+
+        return redirect()->route('admin.items.index')->with('success', __('interface.item_updated'));
     }
 
     public function destroy(Item $item)
     {
         Gate::authorize('items.delete');
         $item->delete();
-        return redirect()->route('admin.items.index')->with('success', 'تم حذف الإعلان');
+
+        return redirect()->route('admin.items.index')->with('success', __('interface.item_deleted'));
     }
 
     public function updateStatus(Request $request, Item $item)
     {
+        Gate::authorize('items.update');
         $request->validate([
             'status' => 'required|in:active,resolved,closed,hidden',
         ]);
 
         $item->update(['status' => $request->input('status')]);
-        return back()->with('success', 'تم تغيير حالة الإعلان');
+
+        return back()->with('success', __('interface.item_status_changed'));
     }
 }

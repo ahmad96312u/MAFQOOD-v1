@@ -2,12 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSharedTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
-    
+    use HasSharedTranslations;
+
+    public function getTranslatableAttributes(): array
+    {
+        return ['name_ar'];
+    }
+
     protected $fillable = ['slug', 'name_ar', 'name_en', 'icon', 'is_active', 'sort_order'];
 
     protected $casts = ['is_active' => 'boolean'];
@@ -19,7 +26,10 @@ class Category extends Model
 
     public function getNameAttribute(): string
     {
-        return app()->getLocale() === 'ar' ? $this->name_ar : $this->name_en;
+        $translated = $this->getTranslation('name_ar');
+
+        return app()->getLocale() === 'en' && $translated === $this->name_ar
+            ? ($this->name_en ?: $this->name_ar) : $translated;
     }
 
     public function scopeActive($query)

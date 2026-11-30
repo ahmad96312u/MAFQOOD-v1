@@ -1,3 +1,4 @@
+import { translate } from './i18n.js';
 document.querySelectorAll('[data-report-strip]').forEach((strip) => {
     const track = strip.querySelector('[data-report-track]');
     if (!track || track.children.length < 2) return;
@@ -65,14 +66,14 @@ document.querySelectorAll('[data-report-strip]').forEach((strip) => {
 const heroSearch = document.querySelector('[data-hero-search]');
 
 if (heroSearch) {
-    const examples = ['حقيبة', 'هاتف', 'لابتوب', 'مفاتيح', 'محفظة', 'هوية', 'ساعة'];
+    const examples = [translate('bag'), translate('phone'), translate('laptop'), translate('keys'), translate('wallet'), translate('id_card'), translate('watch')];
     let currentExample = 0;
 
     window.setInterval(() => {
         if (document.hidden || heroSearch.value || document.activeElement === heroSearch) return;
 
         currentExample = (currentExample + 1) % examples.length;
-        heroSearch.placeholder = `ماذا تبحث عنه؟ ${examples[currentExample]}`;
+        heroSearch.placeholder = translate('search_prompt', { example: examples[currentExample] });
     }, 2400);
 }
 
@@ -84,7 +85,7 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
         const reveal = input.type === 'password';
         input.type = reveal ? 'text' : 'password';
         button.setAttribute('aria-pressed', String(reveal));
-        button.setAttribute('aria-label', (reveal ? 'إخفاء ' : 'إظهار ') + input.labels[0].textContent.trim());
+        button.setAttribute('aria-label', translate(reveal ? 'hide_field' : 'show_field', { field: input.labels[0].textContent.trim() }));
         button.firstElementChild.className = reveal ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
     });
 });
@@ -133,7 +134,7 @@ if (messageAlert) {
                     row.append(content);
                     const actions = document.createElement('div');
                     actions.className = 'flex gap-3 mt-2 text-xs';
-                    const options = entry.read ? [['حذف', 'DELETE', entry.delete_url]] : [['جعل مقروء', 'PATCH', entry.read_url], ['حذف', 'DELETE', entry.delete_url]];
+                    const options = entry.read ? [[translate('delete'), 'DELETE', entry.delete_url]] : [[translate('make_read'), 'PATCH', entry.read_url], [translate('delete'), 'DELETE', entry.delete_url]];
                     options.forEach(([label, method, url]) => {
                         const button = document.createElement('button');
                         button.type = 'button';
@@ -149,7 +150,7 @@ if (messageAlert) {
                                 if (!response.ok) throw new Error('Request failed');
                                 await refreshMessages(true);
                             } catch {
-                                button.textContent = 'تعذّر التنفيذ، حاول مجددًا';
+                                button.textContent = translate('action_failed');
                             } finally { button.disabled = false; }
                         });
                         actions.append(button);
@@ -159,7 +160,7 @@ if (messageAlert) {
                 });
                 if (!list.children.length) {
                     const empty = document.createElement('p');
-                    empty.textContent = 'ما عندك إشعارات حاليًا.';
+                    empty.textContent = translate('no_notifications_now');
                     list.append(empty);
                 }
             }
@@ -193,7 +194,7 @@ const chat = document.querySelector('[data-chat-url]');
 if (chat) {
     let busy = false;
     setInterval(async () => {
-        if (document.hidden || busy) return;
+        if (document.hidden || busy || chat.dataset.chatLive === 'false') return;
         busy = true;
         try {
             const response = await fetch(chat.dataset.chatUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });

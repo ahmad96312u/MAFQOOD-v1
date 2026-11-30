@@ -3,92 +3,92 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SaveAdminRequest;
 use App\Models\Admin;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
-use Melbedran\RolePermession\Models\Role;
+use App\Models\Role;
+use App\Services\Admin\AdminRoleAccess;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class AdminsController extends Controller
 {
-    //
     public function index()
     {
         Gate::authorize('admins.view');
-        return view('admin.admins.index', [
-            'admins' =>  Admin::latest()->paginate(10),
-        ]);
+
+        return view('admin.admins.index', ['admins' => Admin::with('roles')->latest()->paginate(10)]);
     }
-    protected function roles()
+
+    public function show(Admin $admin)
     {
-        return Role::query()->orderBy('name')->get();
+        Gate::authorize('admins.view');
+
+        return view('admin.admins.show', ['admin' => $admin->load('roles')]);
     }
+
     public function create()
     {
         Gate::authorize('admins.create');
-        return view('admin.admins.create', [
-            'roles' => $this->roles(),
-            'admin' => new Admin,
 
-        ]);
-    }
-    protected function validated(Request $request, ?Admin $admin = null)
-    {
-        $rolesTable = Config::get('role-permession.tables.roles', 'roles');
-        return $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['required', 'confirmed', Password::defaults()],
-            'roles' => ['required', 'array'],
-            'roles.*' => ['required', 'exists:' . $rolesTable . ',id']
-        ]);
+        return view('admin.admins.create', ['admin' => new Admin, 'roles' => Role::orderBy('name')->get()]);
     }
 
-    public function store(Request $request)
+    public function store(SaveAdminRequest $request, AdminRoleAccess $access)
     {
-        Gate::authorize('admins.create');
-        $data = $this->validated($request);
-        $roleIds = $data['roles'];
-        $data['super_admin'] = $request->boolean('super_admin');
-        if ($data['password']) {
-            $data['password'] = Hash::make($data['password']);
-        }
-        $admin = Admin::create($data);
-        $admin->roles()->sync($roleIds);
-        return redirect()->route('admin.admins.index')->with('success', 'تمت الاضافة بنجاح');
+        $data = $request->safe()->except('roles');
+        $roleIds = $request->validated('roles', []);
+        $access->authorizeAssignment($request->user('admin'), new Admin, $roleIds);
+        DB::transaction(function () use ($data, $roleIds) {
+            $admin = Admin::create($data);
+            $admin->roles()->sync($roleIds);
+        });
+
+        return redirect()->route('admin.admins.index')->with('success', __('interface.admin_account_added'));
     }
+
     public function edit(Admin $admin)
     {
         Gate::authorize('admins.update');
-        return view('admin.admins.edit', [
-            'admin' => $admin,
-            'roles' => $this->roles(),
-        ]);
+        abort_unless($admin->canBeManagedBy(auth('admin')->user()), 403);
+
+        return view('admin.admins.edit', ['admin' => $admin->load('roles'), 'roles' => Role::orderBy('name')->get()]);
     }
-    public function update(Request $request, Admin $admin)
+
+    public function update(SaveAdminRequest $request, Admin $admin, AdminRoleAccess $access)
     {
-        Gate::authorize('admins.update');
-        $data = $this->validated($request, $admin);
-        $rolesIds = $data['roles'];
-        $data['super_admin'] = $request->boolean('super_admin');
+        $data = $request->safe()->except('roles');
         if (empty($data['password'])) {
             unset($data['password']);
         }
-        $admin->update($data);
-        $admin->roles()->sync($rolesIds);
-        return redirect()->route('admin.admins.index')->with('success', 'تم التعديل بنجاح');
+        $roleIds = $request->validated('roles');
+        if ($roleIds !== null) {
+            $access->authorizeAssignment($request->user('admin'), $admin, $roleIds);
+        }
+        DB::transaction(function () use ($admin, $data, $roleIds) {
+            $activeRoots = Admin::where('super_admin', true)->where('status', 'active')->lockForUpdate()->get();
+            $losesRootAccess = ! ($data['super_admin'] ?? $admin->super_admin) || ($data['status'] ?? $admin->status) !== 'active';
+            if ($admin->super_admin && $admin->status === 'active' && $losesRootAccess && $activeRoots->count() === 1) {
+                throw ValidationException::withMessages(['super_admin' => __('interface.the_last_active_super_admin_cannot_be_disabled')]);
+            }
+            $admin->update($data);
+            if ($roleIds !== null) {
+                $admin->roles()->sync($roleIds);
+            }
+        });
+
+        return redirect()->route('admin.admins.index')->with('success', __('interface.admin_account_updated'));
     }
+
     public function destroy(Admin $admin)
     {
         Gate::authorize('admins.delete');
-        if ($admin->id === Auth::guard('admin')->user()->id) {
-            return redirect()->route('admin.admins.index')->with('error', 'لا يمكنك حذف نفسك');
-        }
-        $admin->delete();
-        return redirect()->route('admin.admins.index')->with('success', 'تم الحذف بنجاح');
-    }
+        abort_unless($admin->canBeDeletedBy(auth('admin')->user()), 403);
+        DB::transaction(function () use ($admin) {
+            $admin->roles()->detach();
+            $admin->delete();
+        });
 
+        return redirect()->route('admin.admins.index')->with('success', __('interface.admin_account_deleted'));
+    }
 }

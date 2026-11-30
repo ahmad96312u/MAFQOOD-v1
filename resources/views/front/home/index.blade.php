@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'الرئيسية')
+@section('title', __('website.home'))
 
 @section('content')
 
@@ -8,27 +8,21 @@
 <section class="home-hero text-white">
     <div class="home-hero-layout max-w-7xl mx-auto px-6">
         <div class="home-hero-copy">
-            <p class="home-hero-eyebrow"><span></span> كل ضايع إله لُقيا</p>
-            <h1>مفقودك يمكن يكون <em>قريبًا منك</em></h1>
-            <p class="home-hero-description">
-                ابحث بين البلاغات القريبة منك، أو ساعد شخصًا يرجع له شيء فقده. ابدأ بالبحث أو أضف بلاغك خلال دقائق.
-            </p>
+            <p class="home-hero-eyebrow"><span></span> {{ __('website.hero_eyebrow') }} </p>
+            <h1> {{ __('website.hero_title') }} <em> {{ __('website.hero_emphasis') }} </em></h1>
+            <p class="home-hero-description"> {{ __('website.hero_description') }} </p>
 
             <form action="{{ route('search') }}" method="GET" class="home-search-form">
                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                <input type="text" name="q" aria-label="ابحث عن مفقود أو موجود" data-hero-search placeholder="ماذا تبحث عنه؟ حقيبة">
-                <button type="submit">ابحث الآن</button>
+                <input type="text" name="q" aria-label="{{ __('website.search_label') }}" data-hero-search placeholder="{{ __('website.search_placeholder') }}">
+                <button type="submit"> {{ __('website.search_now') }} </button>
             </form>
 
             <div class="home-hero-actions">
                 <a href="{{ route('items.create', ['type' => 'lost']) }}" class="home-hero-button home-hero-button--light">
-                    <i class="fa-solid fa-magnifying-glass-location" aria-hidden="true"></i>
-                    بلّغ عن مفقود
-                </a>
+                    <i class="fa-solid fa-magnifying-glass-location" aria-hidden="true"></i> {{ __('website.report_lost') }} </a>
                 <a href="{{ route('items.create', ['type' => 'found']) }}" class="home-hero-button home-hero-button--outline">
-                    <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
-                    وجدت شيئًا
-                </a>
+                    <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i> {{ __('website.found_something') }} </a>
             </div>
         </div>
 
@@ -52,29 +46,29 @@
                 <div class="home-found-object-card home-found-object-card--one">
                     <div class="home-key-art"><i class="fa-solid fa-key"></i></div>
                     <div class="home-found-object-copy">
-                        <span>بلاغ جديد بالقرب منك</span>
-                        <strong>مفاتيح منزل</strong>
-                        <small><i class="fa-solid fa-location-dot"></i> على بُعد دقائق</small>
+                        <span> {{ __('website.new_nearby') }} </span>
+                        <strong> {{ __('website.house_keys') }} </strong>
+                        <small><i class="fa-solid fa-location-dot"></i> {{ __('website.minutes_away') }} </small>
                     </div>
-                    <span class="home-found-card-badge">موجود</span>
+                    <span class="home-found-card-badge"> {{ __('website.found') }} </span>
                 </div>
                 <div class="home-found-object-card home-found-object-card--two">
                     <div class="home-key-art"><i class="fa-solid fa-wallet"></i></div>
                     <div class="home-found-object-copy">
-                        <span>بلاغ قريب منك</span>
-                        <strong>محفظة جلدية</strong>
-                        <small><i class="fa-solid fa-location-dot"></i> قرب الحي</small>
+                        <span> {{ __('website.nearby_report') }} </span>
+                        <strong> {{ __('website.wallet') }} </strong>
+                        <small><i class="fa-solid fa-location-dot"></i> {{ __('website.near_neighborhood') }} </small>
                     </div>
-                    <span class="home-found-card-badge home-found-card-badge--lost">مفقود</span>
+                    <span class="home-found-card-badge home-found-card-badge--lost"> {{ __('website.lost') }} </span>
                 </div>
                 <div class="home-found-object-card home-found-object-card--three">
                     <div class="home-key-art"><i class="fa-solid fa-bag-shopping"></i></div>
                     <div class="home-found-object-copy">
-                        <span>تم العثور على غرض</span>
-                        <strong>حقيبة صغيرة</strong>
-                        <small><i class="fa-solid fa-location-dot"></i> أُضيفت اليوم</small>
+                        <span> {{ __('website.item_found') }} </span>
+                        <strong> {{ __('website.small_bag') }} </strong>
+                        <small><i class="fa-solid fa-location-dot"></i> {{ __('website.added_today') }} </small>
                     </div>
-                    <span class="home-found-card-badge">موجود</span>
+                    <span class="home-found-card-badge"> {{ __('website.found') }} </span>
                 </div>
             </div>
             <div class="home-search-sweep"><i class="fa-solid fa-magnifying-glass-location"></i></div>
@@ -91,9 +85,9 @@
 
 <section class="report-strip" aria-labelledby="report-strip-title" data-report-strip>
     <header class="report-strip-header">
-        <h2 id="report-strip-title">آخر البلاغات</h2>
+        <h2 id="report-strip-title">{{ __('interface.recent_reports') }}</h2>
         <a href="{{ route('items.index') }}" class="report-strip-all">
-            عرض كل البلاغات <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            {{ __('website.view_reports') }} <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
         </a>
     </header>
 
@@ -111,7 +105,7 @@
                         </span>
                         <span class="report-strip-copy">
                             <span @class(['report-strip-badge', 'is-lost' => $item->type === 'lost'])>{{ $item->type_label }}</span>
-                            <strong>{{ $item->title }}</strong>
+                            <strong>{{ $item->getTranslation('title') }}</strong>
                             @if($item->region)
                                 <span class="report-strip-region">
                                     <i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ $item->region->name }}
@@ -124,8 +118,8 @@
         </ul>
     @else
         <div class="report-strip-empty">
-            <p>لسّا ما في بلاغات منشورة.</p>
-            <a href="{{ route('items.create') }}">انشر أول بلاغ</a>
+            <p>{{ __('interface.no_published_reports') }}</p>
+            <a href="{{ route('items.create') }}">{{ __('interface.post_first_report') }}</a>
         </div>
     @endif
 </section>
@@ -135,12 +129,10 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-8">
         <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h2 id="home-category-title" class="text-2xl font-extrabold text-brand sm:text-3xl">شو عم تدوّر عليه؟</h2>
-                <p class="mt-1 text-sm text-brand-muted">اختار فئة لتشوف البلاغات المرتبطة فيها.</p>
+                <h2 id="home-category-title" class="text-2xl font-extrabold text-brand sm:text-3xl"> {{ __('website.browse_prompt') }} </h2>
+                <p class="mt-1 text-sm text-brand-muted"> {{ __('website.category_help') }} </p>
             </div>
-            <a href="{{ route('items.index') }}" class="rounded-full border border-[#b9cec3] bg-white px-4 py-2 text-sm font-bold text-brand hover:bg-[#e4efe8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus">
-                كل البلاغات
-            </a>
+            <a href="{{ route('items.index') }}" class="rounded-full border border-[#b9cec3] bg-white px-4 py-2 text-sm font-bold text-brand hover:bg-[#e4efe8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus"> {{ __('website.all_reports') }} </a>
         </div>
 
         <ul class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -152,11 +144,11 @@
                             <i class="fa-solid {{ $category->icon ?? 'fa-box' }}"></i>
                         </span>
                         <span class="min-w-0 flex-1">{{ $category->name }}</span>
-                        <span class="shrink-0 rounded-full bg-[#f0f1eb] px-1.5 py-0.5 text-xs tabular-nums text-brand-muted" aria-label="{{ $category->items_count }} بلاغ">{{ $category->items_count }}</span>
+                        <span class="shrink-0 rounded-full bg-[#f0f1eb] px-1.5 py-0.5 text-xs tabular-nums text-brand-muted" aria-label="{{ __('interface.reports_count', ['count' => $category->items_count]) }}">{{ $category->items_count }}</span>
                     </a>
                 </li>
             @empty
-                <li class="col-span-full rounded-xl border border-dashed border-[#b9cec3] p-4 text-sm text-brand-muted">ما في فئات متاحة حاليًا.</li>
+                <li class="col-span-full rounded-xl border border-dashed border-[#b9cec3] p-4 text-sm text-brand-muted"> {{ __('website.no_categories') }} </li>
             @endforelse
         </ul>
     </div>
@@ -164,7 +156,7 @@
 
 {{-- Browse reports --}}
 @php
-    $reportTabs = ['all' => 'الكل', 'lost' => 'المفقودات', 'found' => 'الموجودات'];
+    $reportTabs = ['all' => __('website.all'), 'lost' => __('website.lost_items'), 'found' => __('website.found_items')];
     $requestedType = request()->query('reports');
     $selectedType = is_string($requestedType) && isset($reportTabs[$requestedType]) ? $requestedType : 'all';
     $displayReports = match ($selectedType) {
@@ -179,10 +171,10 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-8">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h2 id="browse-reports-title" class="text-3xl font-extrabold text-brand sm:text-4xl">تصفّح البلاغات</h2>
-                <p class="mt-2 text-sm text-brand-muted">شوف الأغراض المفقودة والموجودة، وافتح أي بلاغ لتعرف تفاصيله.</p>
+                <h2 id="browse-reports-title" class="text-3xl font-extrabold text-brand sm:text-4xl"> {{ __('website.browse_reports') }} </h2>
+                <p class="mt-2 text-sm text-brand-muted"> {{ __('website.browse_help') }} </p>
             </div>
-            <nav aria-label="تصفية البلاغات حسب النوع" class="flex flex-wrap gap-1 rounded-2xl border border-[#dfdfd3] bg-[#eeefe6] p-1">
+            <nav aria-label="{{ __('website.filter_type') }}" class="flex flex-wrap gap-1 rounded-2xl border border-[#dfdfd3] bg-[#eeefe6] p-1">
                 @foreach($reportTabs as $type => $label)
                     <a href="{{ route('home', $type === 'all' ? [] : ['reports' => $type]) }}#browse-reports"
                        @if($selectedType === $type) aria-current="true" @endif
@@ -202,14 +194,14 @@
         @else
             <div class="rounded-2xl border border-dashed border-[#adc4b8] bg-[#fffefa] p-8 text-center">
                 <i class="fa-solid fa-box-open text-xl text-[#276454]" aria-hidden="true"></i>
-                <p class="mt-3 font-bold text-brand">لسّا ما في بلاغات بهالقسم.</p>
-                <a href="{{ route('items.create', $selectedType === 'all' ? [] : ['type' => $selectedType]) }}" class="mt-3 inline-block text-sm font-bold text-brand underline">انشر بلاغ</a>
+                <p class="mt-3 font-bold text-brand"> {{ __('website.empty_section') }} </p>
+                <a href="{{ route('items.create', $selectedType === 'all' ? [] : ['type' => $selectedType]) }}" class="mt-3 inline-block text-sm font-bold text-brand underline"> {{ __('website.post_report') }} </a>
             </div>
         @endif
 
         <div class="mt-7 flex justify-center">
             <a href="{{ $browseUrl }}" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#b9cec3] bg-[#fffefa] px-5 text-sm font-bold text-brand hover:bg-[#e4efe8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus">
-                {{ match ($selectedType) { 'lost' => 'عرض كل المفقودات', 'found' => 'عرض كل الموجودات', default => 'عرض كل البلاغات' } }}
+                {{ match ($selectedType) { 'lost' => __('website.view_lost'), 'found' => __('website.view_found'), default => __('website.view_reports') } }}
                 <i class="fa-solid fa-arrow-left rtl:rotate-0 ltr:rotate-180" aria-hidden="true"></i>
             </a>
         </div>
@@ -220,12 +212,12 @@
 <section aria-labelledby="home-guide-title" class="pb-12 sm:pb-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-8">
         <div class="rounded-3xl border border-[#315849] bg-brand p-5 text-white sm:p-9">
-            <h2 id="home-guide-title" class="text-2xl font-extrabold sm:text-3xl">كيف بتشتغل لُقيا الشام؟</h2>
+            <h2 id="home-guide-title" class="text-2xl font-extrabold sm:text-3xl"> {{ __('website.how_luqya_works') }} </h2>
             <ol class="mt-5 grid gap-3 md:grid-cols-3">
                 @foreach([
-                    ['fa-magnifying-glass', 'ابحث أو انشر', 'فتّش بالبلاغات، أو أضف وصف الغرض وصورة إذا عندك.'],
-                    ['fa-comments', 'تواصل داخل الموقع', 'راسل صاحب البلاغ واتأكد من تفاصيل الغرض.'],
-                    ['fa-handshake', 'اتفقوا على التسليم', 'اختاروا مكان عام ومناسب ليرجع الغرض لصاحبه.'],
+                    ['fa-magnifying-glass', __('website.search_or_post'), __('website.search_or_post_help')],
+                    ['fa-comments', __('website.contact_onsite'), __('website.contact_onsite_help')],
+                    ['fa-handshake', __('website.arrange_handover'), __('website.arrange_handover_help')],
                 ] as [$icon, $title, $description])
                     <li class="rounded-2xl border border-white/15 bg-white/5 p-4">
                         <span class="grid size-10 place-items-center rounded-xl bg-[#f2e2be] text-brand" aria-hidden="true">
@@ -248,17 +240,14 @@
                 <i class="fa-solid fa-hand-holding-heart"></i>
             </span>
             <div>
-                <h2 id="home-cta-title" class="text-2xl font-extrabold text-brand sm:text-3xl">ضاع منك غرض أو لقيت شي؟</h2>
-                <p class="mt-2 max-w-xl text-sm leading-7 text-brand-muted">أضف بلاغًا بالوصف والمنطقة لتسهّل على الناس التعرّف على الغرض.</p>
+                <h2 id="home-cta-title" class="text-2xl font-extrabold text-brand sm:text-3xl"> {{ __('website.lost_or_found') }} </h2>
+                <p class="mt-2 max-w-xl text-sm leading-7 text-brand-muted"> {{ __('website.post_help') }} </p>
             </div>
         </div>
         <div class="flex shrink-0 flex-wrap gap-2.5">
             <a href="{{ route('items.create') }}" class="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-bold text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus">
-                <i class="fa-solid fa-plus" aria-hidden="true"></i> نشر بلاغ
-            </a>
-            <a href="{{ route('items.index') }}" class="inline-flex min-h-11 items-center rounded-full border border-[#a9b8aa] bg-[#fffefa] px-5 text-sm font-bold text-brand hover:bg-[#e4efe8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus">
-                تصفّح البلاغات
-            </a>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ __('website.publish_report') }} </a>
+            <a href="{{ route('items.index') }}" class="inline-flex min-h-11 items-center rounded-full border border-[#a9b8aa] bg-[#fffefa] px-5 text-sm font-bold text-brand hover:bg-[#e4efe8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus"> {{ __('website.browse_reports') }} </a>
         </div>
     </div>
 </section>

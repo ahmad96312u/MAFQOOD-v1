@@ -7,10 +7,9 @@ use App\Models\User;
 
 class ItemPolicy
 {
-    public function before(?User $user, string $ability): ?bool
+    public function changeStatus(User $user, Item $item): bool
     {
-        if ($user && $user->isAdmin()) return true;
-        return null;
+        return $this->update($user, $item) && $item->status !== 'hidden';
     }
 
     public function update(User $user, Item $item): bool
@@ -26,8 +25,9 @@ class ItemPolicy
     public function view(?User $user, Item $item): bool
     {
         if ($item->status === 'hidden') {
-            return $user && ($user->id === $item->user_id || $user->isModerator());
+            return $user && ($user->id === $item->user_id);
         }
+
         return true;
     }
 }
