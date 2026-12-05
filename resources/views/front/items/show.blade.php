@@ -56,9 +56,9 @@
                 </div>
 
                 <div class="site-detail-meta flex flex-wrap gap-4 text-sm text-gray-600 mb-6">
-                    <span><i class="fa-solid fa-tag ml-1 text-primary-600" aria-hidden="true"></i> {{ $item->category->name }}</span>
+                    <span><i class="fa-solid fa-tag ml-1 text-primary-600" aria-hidden="true"></i> {{ $item->category->getTranslation('name') }}</span>
                     @if($item->region)
-                        <span><i class="fa-solid fa-location-dot ml-1 text-primary-600" aria-hidden="true"></i> {{ $item->region->name }}</span>
+                        <span><i class="fa-solid fa-location-dot ml-1 text-primary-600" aria-hidden="true"></i> {{ $item->region->getTranslation('name') }}</span>
                     @endif
                     @if($item->event_date)
                         <span><i class="fa-solid fa-calendar ml-1 text-primary-600" aria-hidden="true"></i> {{ $item->event_date->format('Y-m-d') }}</span>

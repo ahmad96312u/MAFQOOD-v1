@@ -46,7 +46,7 @@ class CreateNewUser implements CreatesNewUsers
                     'birth_date' => $data['birth_date'], 'email' => $data['email'],
                     'phone' => $data['phone'] ?? null, 'region_id' => $data['region_id'] ?? null,
                     'district' => $data['district'] ?? null, 'avatar' => $avatar,
-                    'password' => Hash::make($data['password']), 'locale' => app()->getLocale(),
+                    'password' => Hash::make($data['password']), 
                 ]);
 
                 return $user;

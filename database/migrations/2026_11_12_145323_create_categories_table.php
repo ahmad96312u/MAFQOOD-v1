@@ -10,8 +10,8 @@ return new class extends Migration {
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
             $table->string('slug')->unique();
-            $table->string('name_ar');
-            $table->string('name_en');
+            $table->string('name');
+            // $table->string('name_en');
             $table->string('icon')->nullable();
             $table->boolean('is_active')->default(true);
             $table->integer('sort_order')->default(0);

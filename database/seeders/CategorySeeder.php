@@ -10,19 +10,19 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['slug' => 'phones-electronics', 'name_ar' => 'الهواتف والأجهزة الإلكترونية', 'name_en' => 'Phones & Electronics', 'icon' => 'fa-mobile-screen'],
-            ['slug' => 'wallets', 'name_ar' => 'المحافظ', 'name_en' => 'Wallets', 'icon' => 'fa-wallet'],
-            ['slug' => 'bags', 'name_ar' => 'الحقائب', 'name_en' => 'Bags', 'icon' => 'fa-bag-shopping'],
-            ['slug' => 'keys', 'name_ar' => 'المفاتيح', 'name_en' => 'Keys', 'icon' => 'fa-key'],
-            ['slug' => 'documents', 'name_ar' => 'الوثائق والمستندات', 'name_en' => 'Documents', 'icon' => 'fa-file-lines'],
-            ['slug' => 'id-cards', 'name_ar' => 'البطاقات الشخصية', 'name_en' => 'ID Cards', 'icon' => 'fa-id-card'],
-            ['slug' => 'clothes', 'name_ar' => 'الملابس', 'name_en' => 'Clothes', 'icon' => 'fa-shirt'],
-            ['slug' => 'jewelry', 'name_ar' => 'المجوهرات', 'name_en' => 'Jewelry', 'icon' => 'fa-gem'],
-            ['slug' => 'pets', 'name_ar' => 'الحيوانات الأليفة', 'name_en' => 'Pets', 'icon' => 'fa-paw'],
-            ['slug' => 'watches', 'name_ar' => 'الساعات', 'name_en' => 'Watches', 'icon' => 'fa-clock'],
-            ['slug' => 'glasses', 'name_ar' => 'النظارات', 'name_en' => 'Glasses', 'icon' => 'fa-glasses'],
-            ['slug' => 'accessories', 'name_ar' => 'الإكسسوارات', 'name_en' => 'Accessories', 'icon' => 'fa-ring'],
-            ['slug' => 'other', 'name_ar' => 'أشياء أخرى', 'name_en' => 'Other', 'icon' => 'fa-box'],
+            ['slug' => 'phones-electronics', 'name' => 'الهواتف والأجهزة الإلكترونية', 'icon' => 'fa-mobile-screen'],
+            ['slug' => 'wallets', 'name' => 'المحافظ', 'icon' => 'fa-wallet'],
+            ['slug' => 'bags', 'name' => 'الحقائب', 'icon' => 'fa-bag-shopping'],
+            ['slug' => 'keys', 'name' => 'المفاتيح', 'icon' => 'fa-key'],
+            ['slug' => 'documents', 'name' => 'الوثائق والمستندات', 'icon' => 'fa-file-lines'],
+            ['slug' => 'id-cards', 'name' => 'البطاقات الشخصية', 'icon' => 'fa-id-card'],
+            ['slug' => 'clothes', 'name' => 'الملابس', 'icon' => 'fa-shirt'],
+            ['slug' => 'jewelry', 'name' => 'المجوهرات', 'icon' => 'fa-gem'],
+            ['slug' => 'pets', 'name' => 'الحيوانات الأليفة', 'icon' => 'fa-paw'],
+            ['slug' => 'watches', 'name' => 'الساعات', 'icon' => 'fa-clock'],
+            ['slug' => 'glasses', 'name' => 'النظارات', 'icon' => 'fa-glasses'],
+            ['slug' => 'accessories', 'name' => 'الإكسسوارات', 'icon' => 'fa-ring'],
+            ['slug' => 'other', 'name' => 'أشياء أخرى', 'icon' => 'fa-box'],
         ];
 
         foreach ($categories as $i => $cat) {

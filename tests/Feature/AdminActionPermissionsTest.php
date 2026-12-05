@@ -28,7 +28,7 @@ class AdminActionPermissionsTest extends TestCase
     public function test_view_only_admin_sees_no_mutation_controls_and_cannot_delete_directly(): void
     {
         $user = User::factory()->create();
-        $category = Category::create(['name_ar' => 'تصنيف', 'name_en' => 'Category', 'slug' => 'category']);
+        $category = Category::create(['name' => 'Category', 'slug' => 'category']);
         $item = Item::create(['title' => 'Test item', 'description' => 'Test description', 'type' => 'lost', 'status' => 'active', 'user_id' => $user->id, 'category_id' => $category->id]);
         $report = Report::create(['user_id' => $user->id, 'reportable_type' => Item::class, 'reportable_id' => $item->id, 'reason' => 'spam', 'status' => 'pending']);
         $this->signIn(['items.view', 'users.view', 'categories.view', 'reports.view', 'admins.view', 'roles.view']);
@@ -61,7 +61,7 @@ class AdminActionPermissionsTest extends TestCase
     public function test_report_reviewer_needs_item_delete_permission_for_delete_action(): void
     {
         $user = User::factory()->create();
-        $category = Category::create(['name_ar' => 'تصنيف', 'name_en' => 'Category', 'slug' => 'category']);
+        $category = Category::create(['name' => 'Category', 'slug' => 'category']);
         $item = Item::create(['title' => 'Test item', 'description' => 'Description', 'type' => 'lost', 'status' => 'active', 'user_id' => $user->id, 'category_id' => $category->id]);
         $report = Report::create(['user_id' => $user->id, 'reportable_type' => Item::class, 'reportable_id' => $item->id, 'reason' => 'spam', 'status' => 'pending']);
         $role = $this->signIn(['reports.view', 'reports.update', 'items.update']);

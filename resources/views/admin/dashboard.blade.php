@@ -51,7 +51,7 @@
         <div class="admin-section-heading"><div><h2 id="category-heading"> {{ __('interface.items_by_category') }} </h2><p> {{ __('interface.most_used_categories_up_to_10_categories') }} </p></div></div>
         @if($categoryStats->sum('items_count') > 0)
             <div class="admin-chart-wrap"><canvas id="categoryChart" role="img" aria-label="{{ __('interface.comparison_of_item_counts_by_category_data_is') }}"></canvas></div>
-            <details class="admin-data-summary"><summary> {{ __('interface.view_category_data') }} </summary><dl>@foreach($categoryStats as $category)<dt>{{ $category->name_ar }}</dt><dd>{{ __('interface.items_count', ['count' => number_format($category->items_count)]) }}</dd>@endforeach</dl></details>
+            <details class="admin-data-summary"><summary> {{ __('interface.view_category_data') }} </summary><dl>@foreach($categoryStats as $category)<dt>{{ $category->getTranslation('name') }}</dt><dd>{{ __('interface.items_count', ['count' => number_format($category->items_count)]) }}</dd>@endforeach</dl></details>
         @else
             <div class="admin-chart-fallback"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><p> {{ __('interface.the_comparison_will_appear_when_items_are_added') }} </p><a href="{{ route('admin.categories.index') }}" class="admin-button admin-button-secondary"> {{ __('interface.manage_categories') }} </a></div>
         @endif
@@ -79,5 +79,5 @@
         </div>
     </section>
 </div>
-<script type="application/json" data-admin-charts>{"months":@json($monthlyItems->pluck('month')),"monthlyTotals":@json($monthlyItems->pluck('total')),"categories":@json($categoryStats->pluck('name_ar')),"categoryTotals":@json($categoryStats->pluck('items_count'))}</script>
+<script type="application/json" data-admin-charts>{"months":@json($monthlyItems->pluck('month')),"monthlyTotals":@json($monthlyItems->pluck('total')),"categories":@json($categoryStats->pluck('name')),"categoryTotals":@json($categoryStats->pluck('items_count'))}</script>
 @endsection

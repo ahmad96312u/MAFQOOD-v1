@@ -18,7 +18,7 @@ return new class extends Migration {
             $table->string('avatar')->nullable();
             // $table->foreignId('role_id')->default(2)->constrained()->restrictOnDelete(); // rubbish
             $table->boolean('is_active')->default(true);
-            $table->string('locale', 5)->default('ar');
+            // $table->string('locale', 5)->default('ar');
             $table->rememberToken();
             $table->timestamps();
 

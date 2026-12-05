@@ -99,7 +99,7 @@
                 <tbody>
                     @forelse($categories as $category)
                         <tr class="border-b border-gray-100">
-                            <td>{{ $category->name_ar }}</td>
+                            <td>{{ $category->getTranslation('name') }}</td>
                             <td>{{ number_format($category->items_count) }}</td>
                             <td>{{ number_format($category->resolved_count) }}</td>
                         </tr>
@@ -136,7 +136,7 @@
                         <tr class="border-b border-gray-100">
                             <td><a class="text-primary-600"
                                     href="{{ route('admin.items.show', $item) }}">{{ $item->title }}</a></td>
-                            <td>{{ $item->category?->name_ar ?? __('interface.uncategorized') }}</td>
+                            <td>{{ $item->category?->getTranslation('name') ?? __('interface.uncategorized') }}</td>
                             <td>{{ $item->type === 'lost' ? __('interface.lost') : __('interface.found') }}</td>
                             <td>{{ $item->status_label }}</td>
                             <td><time

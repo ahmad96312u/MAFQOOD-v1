@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-
+use App\Models\Concerns\HasSharedTranslations;
 class Region extends Model
 {
-    protected $fillable = ['country_id', 'name_ar', 'name_en', 'is_active'];
+    use HasSharedTranslations;
+    protected $fillable = ['country_id', 'name', 'is_active'];
 
     protected $casts = ['is_active' => 'boolean'];
 
@@ -27,8 +28,8 @@ class Region extends Model
         return $this->hasMany(Item::class);
     }
 
-    public function getNameAttribute(): string
+    public function getTranslatableAttributes(): array
     {
-        return app()->getLocale() === 'ar' ? $this->name_ar : $this->name_en;
+        return ['name'];
     }
 }

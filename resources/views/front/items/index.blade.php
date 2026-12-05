@@ -24,14 +24,14 @@
         <select name="category" class="border border-gray-300 rounded-lg px-3 py-2.5">
             <option value=""> {{ __('interface.all_categories') }} </option>
             @foreach($categories as $cat)
-                <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->getTranslation('name') }}</option>
             @endforeach
         </select>
 
         <select name="region" class="border border-gray-300 rounded-lg px-3 py-2.5">
             <option value=""> {{ __('interface.all_regions') }} </option>
             @foreach($regions as $region)
-                <option value="{{ $region->id }}" {{ request('region') == $region->id ? 'selected' : '' }}>{{ $region->name }}</option>
+                <option value="{{ $region->id }}" {{ request('region') == $region->id ? 'selected' : '' }}>{{ $region->getTranslation('name') }}</option>
             @endforeach
         </select>
 

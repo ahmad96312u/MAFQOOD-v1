@@ -31,7 +31,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::viewPrefix('auth.');
         Fortify::registerView(fn () => view('auth.register', [
-            'governorates' => Region::where('is_active', true)->orderBy('name_ar')->get(),
+            'governorates' => Region::where('is_active', true)->orderBy('name')->get(),
         ]));
 
         foreach (['login', 'admin-login'] as $limiter) {

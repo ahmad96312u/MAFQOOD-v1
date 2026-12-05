@@ -12,24 +12,20 @@ class Category extends Model
 
     public function getTranslatableAttributes(): array
     {
-        return ['name_ar'];
+        return ['name'];
     }
 
-    protected $fillable = ['slug', 'name_ar', 'name_en', 'icon', 'is_active', 'sort_order'];
+    public function translatedName(?string $locale = null): string
+    {
+        return $this->getTranslation('name', $locale) ?? $this->name;
+    }
+    protected $fillable = ['slug', 'name', 'icon', 'is_active', 'sort_order'];
 
     protected $casts = ['is_active' => 'boolean'];
 
     public function items(): HasMany
     {
         return $this->hasMany(Item::class);
-    }
-
-    public function getNameAttribute(): string
-    {
-        $translated = $this->getTranslation('name_ar');
-
-        return app()->getLocale() === 'en' && $translated === $this->name_ar
-            ? ($this->name_en ?: $this->name_ar) : $translated;
     }
 
     public function scopeActive($query)

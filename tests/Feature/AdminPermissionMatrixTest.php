@@ -29,7 +29,7 @@ class AdminPermissionMatrixTest extends TestCase
     {
         $admin = Admin::create(['name' => 'Staff', 'email' => 'matrix@example.test', 'password' => bcrypt('password')]);
         $user = User::factory()->create();
-        $category = Category::create(['name_ar' => 'تصنيف', 'name_en' => 'Category', 'slug' => 'test']);
+        $category = Category::create(['name' => 'تصنيف', 'slug' => 'test']);
         $item = Item::create(['user_id' => $user->id, 'category_id' => $category->id, 'title' => 'Item', 'description' => 'Description', 'type' => 'lost', 'status' => 'active']);
         $report = Report::create(['user_id' => $user->id, 'reportable_type' => Item::class, 'reportable_id' => $item->id, 'reason' => 'spam']);
         $role = Role::create(['name' => 'Empty']);

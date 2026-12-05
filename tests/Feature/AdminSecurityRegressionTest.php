@@ -85,7 +85,7 @@ class AdminSecurityRegressionTest extends TestCase
     public function test_review_records_admin_without_requiring_matching_public_user(): void
     {
         $user = User::factory()->create();
-        $category = Category::create(['name_ar' => 'تصنيف', 'name_en' => 'Category', 'slug' => 'test']);
+        $category = Category::create(['name' => 'تصنيف', 'slug' => 'test']);
         $item = Item::create(['user_id' => $user->id, 'category_id' => $category->id, 'title' => 'Item', 'description' => 'Description', 'type' => 'lost', 'status' => 'active']);
         $report = Report::create(['user_id' => $user->id, 'reportable_type' => Item::class, 'reportable_id' => $item->id, 'reason' => 'spam']);
         $root = $this->admin(['id' => 987, 'super_admin' => true]);

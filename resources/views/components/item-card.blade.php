@@ -29,7 +29,7 @@
     <div class="p-4 sm:p-5">
         <div class="mb-2 flex items-center gap-2 text-xs font-medium text-teal-700">
             <i class="fa-solid fa-tag" aria-hidden="true"></i>
-            <span>{{ $item->category->name }}</span>
+            <span>{{ $item->category->getTranslation('name') }}</span>
         </div>
 
         <h3 class="line-clamp-2 text-lg font-bold leading-7 text-slate-900 transition group-hover:text-teal-800">
@@ -43,7 +43,7 @@
             @if($item->region)
                 <span class="inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-location-dot text-slate-400" aria-hidden="true"></i>
-                    {{ $item->region->name }}
+                    {{ $item->region->getTranslation('name') }}
                 </span>
             @endif
             <span class="inline-flex items-center gap-1.5">

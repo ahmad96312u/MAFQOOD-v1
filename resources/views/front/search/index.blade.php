@@ -9,16 +9,30 @@
         <p class="mt-2 text-sm text-[#e1eee6]"> {{ __('website.search_help') }} </p>
     </header>
 
-    @php
-        $fields = [
-            'type' => [__('website.report_type'), ['' => __('website.all'), 'lost' => __('website.lost'), 'found' => __('website.found')]],
-            'region' => [__('website.region'), ['' => __('website.all_regions')] + $regions->pluck('name', 'id')->all()],
-            'category' => [__('website.category'), ['' => __('website.all_categories')] + $categories->pluck('name', 'id')->all()],
-            'status' => [__('website.report_status'), ['active' => __('website.active'), 'resolved' => __('website.resolved'), 'closed' => __('website.closed'), 'all' => __('website.all_statuses')]],
-            'sort' => [__('website.sort'), ['latest' => __('website.newest_posts'), 'event_latest' => __('website.newest_events'), 'oldest' => __('website.oldest_posts')]],
-        ];
-        $inputClass = 'min-h-11 w-full rounded-xl border border-[#ccd8ce] bg-[#fffefa] px-3 py-2 text-sm text-brand-ink focus:border-brand-focus focus:outline-2 focus:outline-brand-focus';
-    @endphp
+@php
+    $regionOptions = ['' => __('website.all_regions')];
+
+    foreach ($regions as $region) {
+        $regionOptions[$region->id] = $region->getTranslation('name');
+    }
+
+    $categoryOptions = ['' => __('website.all_categories')];
+
+    foreach ($categories as $category) {
+        $categoryOptions[$category->id] = $category->translatedName();
+    }
+
+    $fields = [
+        'type' => [__('website.report_type'), ['' => __('website.all'), 'lost' => __('website.lost'), 'found' => __('website.found')]],
+        'region' => [__('website.region'), $regionOptions],
+        'category' => [__('website.category'), $categoryOptions],
+        'status' => [__('website.report_status'), ['active' => __('website.active'), 'resolved' => __('website.resolved'), 'closed' => __('website.closed'), 'all' => __('website.all_statuses')]],
+        'sort' => [__('website.sort'), ['latest' => __('website.newest_posts'), 'event_latest' => __('website.newest_events'), 'oldest' => __('website.oldest_posts')]],
+    ];
+
+    $inputClass = 'min-h-11 w-full rounded-xl border border-[#ccd8ce] bg-[#fffefa] px-3 py-2 text-sm text-brand-ink focus:border-brand-focus focus:outline-2 focus:outline-brand-focus';
+@endphp
+
 
     <form method="GET" action="{{ route('items.index') }}" class="mb-7 rounded-2xl border border-[#dedfd3] bg-white p-4 sm:p-6">
         @if($filterErrors->any())
@@ -32,17 +46,21 @@
             <input type="search" name="q" maxlength="120" value="{{ $q }}" placeholder="{{ __('website.query_example') }}" class="{{ $inputClass }}">
         </label>
 
+
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             @foreach($fields as $key => [$label, $options])
                 <label class="text-sm font-bold text-brand">
                     <span class="mb-1.5 block">{{ $label }}</span>
                     <select name="{{ $key }}" class="{{ $inputClass }}">
+
                         @foreach($options as $value => $option)
                             <option value="{{ $value }}" @selected((string) ($filters[$key] ?? array_key_first($options)) === (string) $value)>{{ $option }}</option>
                         @endforeach
+
                     </select>
                 </label>
             @endforeach
+
             @foreach(['date_from' => __('website.date_from'), 'date_to' => __('website.date_to')] as $key => $label)
                 <label class="text-sm font-bold text-brand">
                     <span class="mb-1.5 block">{{ $label }}</span>

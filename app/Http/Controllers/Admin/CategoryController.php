@@ -22,15 +22,15 @@ class CategoryController extends Controller
     {
         Gate::authorize('categories.create');
 
-        return view('admin.categories.create');
+        return view('admin.categories.create',[ 'category'=>new Category()]);
     }
 
     public function store(SaveCategoryRequest $request)
     {
         $data = $request->validated();
 
-        $data['name_en'] = $data['name_en'] ?? $data['name_ar'];
-        $data['slug'] = Str::slug($data['name_en']).'-'.Str::random(4);
+        $data['name'] = $data['name'];
+        $data['slug'] = Str::slug($data['name']).'-'.Str::random(4);
         $data['is_active'] = $request->boolean('is_active');
         $data['sort_order'] = $data['sort_order'] ?? 0;
 
@@ -52,7 +52,7 @@ class CategoryController extends Controller
 
         $data['is_active'] = $request->boolean('is_active');
         $data['sort_order'] = $data['sort_order'] ?? 0;
-        $data['name_en'] = $data['name_en'] ?? $category->name_en ?? $data['name_ar'];
+        // $data['name_en'] = $data['name_en'] ?? $category->name_en ?? $data['name_ar'];
 
         $category->update($data);
 

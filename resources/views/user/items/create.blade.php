@@ -7,3 +7,4 @@
     @include('items.partials.report-form')
 </div>
 @endsection
+

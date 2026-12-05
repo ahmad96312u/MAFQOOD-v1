@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
                 'phone' => '+963999999999',
                 'is_active' => true,
                 'email_verified_at' => now(),
-                'locale' => 'ar',
+                // 'locale' => 'ar',
             ]
         );
     }

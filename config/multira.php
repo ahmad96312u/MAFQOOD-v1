@@ -142,6 +142,9 @@ return [
     'groups' => [
         'categories' => Category::class,
         'items' => Item::class,
+        'regions' => \App\Models\Region::class,
+        'countries' => \App\Models\Country::class,
+
         // 'posts' => \App\Models\Post::class,
         // 'pages' => \App\Models\Page::class,
     ],

@@ -53,7 +53,7 @@ class SearchController extends Controller
             ->paginate(12)->appends($filters);
 
         $categories = Category::active()->orderBy('sort_order')->get();
-        $regions = Region::where('is_active', true)->orderBy('name_ar')->get();
+        $regions = Region::where('is_active', true)->orderBy('name')->get();
 
         return view('front.search.index', compact('items', 'categories', 'regions', 'filters', 'q'))
             ->with('filterErrors', $validator->errors());

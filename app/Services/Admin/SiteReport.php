@@ -77,15 +77,15 @@ class SiteReport
         yield __('interface.categories') => (function () use ($categories) {
             yield [__('interface.category'), __('interface.items_posted_during_this_period'), __('interface.currently_returned')];
             foreach ($categories as $category) {
-                yield [$category->name_ar, $category->items_count, $category->resolved_count];
+                yield [$category->name, $category->items_count, $category->resolved_count];
             }
         })();
         yield __('interface.items') => (function () {
             yield [__('interface.item_id'), __('interface.title_baffa4'), __('interface.category'), __('interface.region'), __('interface.type'), __('interface.current_status'), __('interface.total_views'), __('interface.posted_on')];
             foreach ($this->items()->with(['category', 'region'])->lazyById(500) as $item) {
                 yield [
-                    $item->id, $item->title, $item->category?->name_ar ?? __('interface.uncategorized'),
-                    $item->region?->name_ar ?? __('interface.not_specified'), $item->type === 'lost' ? __('interface.lost') : __('interface.found'),
+                    $item->id, $item->title, $item->category?->name ?? __('interface.uncategorized'),
+                    $item->region?->name ?? __('interface.not_specified'), $item->type === 'lost' ? __('interface.lost') : __('interface.found'),
                     ['active' => __('interface.active'), 'resolved' => __('interface.returned_3e8da6'), 'hidden' => __('interface.hidden'), 'closed' => __('interface.closed')][$item->status] ?? $item->status,
                     $item->views_count, $item->created_at->format('Y-m-d H:i'),
                 ];
