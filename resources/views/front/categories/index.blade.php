@@ -25,7 +25,7 @@
                     <div class="w-16 h-16 bg-primary-50 text-primary-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary-600 group-hover:text-white transition">
                         <i class="fa-solid {{ $category->icon ?? 'fa-box' }} text-2xl" aria-hidden="true"></i>
                     </div>
-                    <h2 class="font-semibold text-gray-900 mb-1">{{ $category->name }}</h2>
+                    <h2 class="font-semibold text-gray-900 mb-1">{{ $category->translatedName() }}</h2>
                     <p class="text-sm text-gray-500">{{ __('interface.reports_count', ['count' => $category->items_count]) }}</p>
                 </a>
             @endforeach

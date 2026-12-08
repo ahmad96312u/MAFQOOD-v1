@@ -41,7 +41,7 @@
             <select id="filter-category" name="category" class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm">
             <option value=""> {{ __('interface.all_categories') }} </option>
             @foreach($categories as $cat)
-                <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->translatedName() }}</option>
             @endforeach
         </select>
         </div>
@@ -73,7 +73,7 @@
                         <a href="{{ route('admin.items.show', $item) }}" class="font-medium hover:text-primary-600 line-clamp-1">
                             {{ $item->title }}
                         </a>
-                        <div class="text-xs text-gray-500">{{ $item->category->name }}</div>
+                        <div class="text-xs text-gray-500">{{ $item->category->translatedName() }}</div>
                     </td>
                     <td class="py-3 px-4">
                         <span class="px-2 py-1 rounded-full text-xs font-semibold text-white {{ $item->type === 'lost' ? 'bg-red-500' : 'bg-green-500' }}">

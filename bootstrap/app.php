@@ -3,6 +3,7 @@
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\EnsureAdminIsActive;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\PreventCachedLoginPages;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ThrottleRegistration;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*') ? route('admin.login') : route('login'));
+        $middleware->redirectUsersTo(fn () => route('home'));
         $middleware->alias([
             'admin' => AdminMiddleware::class,
             'admin.active' => EnsureAdminIsActive::class,
@@ -29,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             EnsureUserIsActive::class,
             ThrottleRegistration::class,
+            PreventCachedLoginPages::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -15,8 +15,8 @@ class AdminReportReview
     {
         DB::transaction(function () use ($report, $admin, $data, $action) {
             $report = Report::whereKey($report->id)->lockForUpdate()->firstOrFail();
+            abort_if($report->isReviewed(), 422, __('interface.this_report_has_already_been_processed'));
             if ($action !== null) {
-                abort_unless($report->status === 'pending', 422, __('interface.this_report_has_already_been_processed'));
                 if ($action->itemAbility() !== null) {
                     $item = $report->reportable;
                     abort_unless($item instanceof Item, 422, __('interface.the_item_does_not_exist'));

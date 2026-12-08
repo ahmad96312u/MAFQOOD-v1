@@ -39,7 +39,7 @@ class ReportController extends Controller
     {
         Gate::authorize('reports.update');
         $data = $request->validate([
-            'status' => ['required', Rule::in(['pending', 'reviewed', 'accepted', 'rejected'])],
+            'status' => ['required', Rule::in(['reviewed', 'accepted', 'rejected'])],
             'admin_note' => ['nullable', 'string', 'max:1000'],
         ]);
         $review->review($report, $request->user('admin'), $data);

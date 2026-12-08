@@ -1,4 +1,5 @@
 import { translate } from './i18n.js';
+import './navigation-history.js';
 document.querySelectorAll('[data-report-strip]').forEach((strip) => {
     const track = strip.querySelector('[data-report-track]');
     if (!track || track.children.length < 2) return;

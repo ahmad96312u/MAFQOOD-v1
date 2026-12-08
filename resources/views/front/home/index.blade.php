@@ -143,7 +143,7 @@
                         <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-[#e4efe8] text-[#276454] transition-colors group-hover:bg-brand group-hover:text-white" aria-hidden="true">
                             <i class="fa-solid {{ $category->icon ?? 'fa-box' }}"></i>
                         </span>
-                        <span class="min-w-0 flex-1">{{ $category->name }}</span>
+                        <span class="min-w-0 flex-1">{{ $category->translatedName() }}</span>
                         <span class="shrink-0 rounded-full bg-[#f0f1eb] px-1.5 py-0.5 text-xs tabular-nums text-brand-muted" aria-label="{{ __('interface.reports_count', ['count' => $category->items_count]) }}">{{ $category->items_count }}</span>
                     </a>
                 </li>

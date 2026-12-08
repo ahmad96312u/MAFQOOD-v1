@@ -23,7 +23,7 @@ class SessionController extends Controller
     public function create()
     {
         return Auth::guard('admin')->check()
-            ? redirect()->route('admin.dashboard')
+            ? redirect()->route('home')
             : view('admin.auth.login');
     }
 

@@ -38,7 +38,7 @@
                 <label for="admin-category_id" class="block text-sm font-medium text-gray-700 mb-1"> {{ __('interface.category_d461f0') }} </label>
             <select id="admin-category_id" name="category_id" required class="w-full border border-gray-300 rounded-lg px-3 py-2.5" @if($errors->has('category_id')) aria-invalid="true" aria-describedby="admin-category_id-error" @endif>
                     @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}" {{ old('category_id', $item->category_id) == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                        <option value="{{ $cat->id }}" {{ old('category_id', $item->category_id) == $cat->id ? 'selected' : '' }}>{{ $cat->translatedName() }}</option>
                     @endforeach
                 </select>
             @error('category_id')<p id="admin-category_id-error" class="admin-field-error">{{ $message }}</p>@enderror

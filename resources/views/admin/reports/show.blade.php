@@ -63,6 +63,7 @@
 
         @if($errors->any())<div class="admin-alert admin-alert-error" role="alert" tabindex="-1" data-admin-errors><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         {{-- Update status --}}
+        @if(! $report->isReviewed())
         @can('reports.update')
 <form method="POST" action="{{ route('admin.reports.update', $report) }}" class="border-t border-gray-100 pt-4 space-y-3">
             @csrf @method('PUT')
@@ -70,7 +71,7 @@
             <div>
                 <label for="admin-status" class="block text-sm font-medium text-gray-700 mb-1"> {{ __('interface.update_status') }} </label>
             <select id="admin-status" name="status" class="w-full border border-gray-300 rounded-lg px-3 py-2.5" @if($errors->has('status')) aria-invalid="true" aria-describedby="admin-status-error" @endif>
-                    <option value="pending" {{ $report->status === 'pending' ? 'selected' : '' }}> {{ __('interface.pending_review') }} </option>
+                    <option value="" disabled selected>{{ __('interface.pending_review') }}</option>
                     <option value="reviewed" {{ $report->status === 'reviewed' ? 'selected' : '' }}> {{ __('interface.reviewed') }} </option>
                     <option value="accepted" {{ $report->status === 'accepted' ? 'selected' : '' }}> {{ __('interface.accepted') }} </option>
                     <option value="rejected" {{ $report->status === 'rejected' ? 'selected' : '' }}> {{ __('interface.rejected') }} </option>
@@ -88,8 +89,16 @@
                 <i class="fa-solid fa-check ml-2" aria-hidden="true"></i> {{ __('interface.save_update') }} </button>
         </form>
 @endcan
+        @else
+            <div class="border-t border-gray-100 pt-4 space-y-3">
+                <p class="text-sm text-gray-600">{{ __('interface.this_report_has_already_been_processed') }}</p>
+                @if(filled($report->admin_note))
+                    <div><h3 class="font-semibold">{{ __('complaints.admin_reply') }}</h3><p class="mt-1 whitespace-pre-wrap break-words">{{ $report->admin_note }}</p></div>
+                @endif
+            </div>
+        @endif
 
-        @if($report->status === 'pending' && auth('admin')->user()->can('reports.update'))
+        @if(! $report->isReviewed() && auth('admin')->user()->can('reports.update'))
             <div class="border-t border-gray-100 pt-4">
                 <h3 class="font-bold mb-3"> {{ __('interface.quick_actions') }} </h3>
                 <div class="flex gap-2 flex-wrap"><x-admin.report-actions :report="$report" /></div>

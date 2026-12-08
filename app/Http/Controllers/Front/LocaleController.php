@@ -14,6 +14,7 @@ class LocaleController extends Controller
     {
         abort_unless(Multira::checkLocaleInSupportedLocales($locale), 404);
         $request->session()->put(Multira::sessionKey(), $locale);
+        $request->session()->put('preferred_locale', $locale);
         $previous = url()->previous();
         $parts = parse_url($previous);
         $sameOrigin = ($parts['host'] ?? '') === $request->getHost()

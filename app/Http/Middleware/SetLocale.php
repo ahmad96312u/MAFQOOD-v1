@@ -15,9 +15,13 @@ class SetLocale
     {
         $routeLocale = $request->route('site_locale');
         $isAdmin = $request->is('admin', 'admin/*');
+        $preferredLocale = $request->session()->get('preferred_locale');
+        if (! in_array($preferredLocale, config('multira.supported'), true)) {
+            $preferredLocale = null;
+        }
         $locale = $isAdmin
             ? session('admin_locale', config('app.locale'))
-            : ($routeLocale ?? session('locale', config('app.locale')));
+            : ($preferredLocale ?? $routeLocale ?? session('locale', config('app.locale')));
         if ($routeLocale !== null) {
             Auth::shouldUse('web');
         }
@@ -27,7 +31,10 @@ class SetLocale
         }
 
         Multira::setLocale($locale);
-        URL::defaults(['site_locale' => $routeLocale ?? session('locale', config('app.locale'))]);
+        URL::defaults(['site_locale' => $isAdmin ? session('locale', config('app.locale')) : $locale]);
+        if (! $isAdmin && $routeLocale !== null && $routeLocale !== $locale && $request->isMethod('GET')) {
+            return redirect()->to(Multira::getLocalizedURL($locale, $request->fullUrl()));
+        }
         $request->route()?->forgetParameter('site_locale');
 
         return $next($request);

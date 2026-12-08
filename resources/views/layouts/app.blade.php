@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ \Melbedran\Multira\Facades\Multira::getCurrentLocale() }}" dir="{{ \Melbedran\Multira\Facades\Multira::getCurrentLocaleDirection() }}">
+<html lang="{{ \Melbedran\Multira\Facades\Multira::getCurrentLocale() }}" dir="{{ \Melbedran\Multira\Facades\Multira::getCurrentLocaleDirection() }}" data-navigation-scope="public">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

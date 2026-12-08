@@ -35,7 +35,7 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div>
                 <div class="text-gray-500 text-xs"> {{ __('interface.category') }} </div>
-                <div class="font-medium">{{ $item->category->name }}</div>
+                <div class="font-medium">{{ $item->category->translatedName() }}</div>
             </div>
             <div>
                 <div class="text-gray-500 text-xs"> {{ __('interface.region') }} </div>

@@ -1,0 +1,72 @@
+name: Deploy to alwaysdata
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alwaysdata-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEPLOY_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, pdo_mysql, gd, zip, xmlwriter
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install and verify
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test --filter='UserLoginAndReportTest|NavigationHistoryTest|AdminReportFinalDecisionTest|CategoryDisplayTranslationTest'
+          node --test tests/js/navigation-history.test.mjs
+          npm ci
+          npm run build
+          composer install --no-dev --prefer-dist --optimize-autoloader --no-scripts --no-interaction --no-progress
+      - name: Prepare SSH
+        env:
+          SSH_KEY: ${{ secrets.ALWAYSDATA_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.ALWAYSDATA_KNOWN_HOSTS }}
+        run: |
+          test -n "$SSH_KEY"
+          test -n "$KNOWN_HOSTS"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/alwaysdata
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/alwaysdata ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/alwaysdata > /dev/null
+      - name: Package and upload
+        run: |
+          tar --exclude='./.git' --exclude='./.github' --exclude='./.env*' \
+            --exclude='./auth.json' --exclude='./node_modules' --exclude='./storage' \
+            --exclude='./bootstrap/cache' --exclude='./public/storage' --exclude='./public/hot' \
+            --exclude='*.sqlite*' --exclude='*.sql*' --exclude='./tests' --exclude='./docs' \
+            -czf "$RUNNER_TEMP/luqya.tar.gz" .
+          scp -i ~/.ssh/alwaysdata -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$RUNNER_TEMP/luqya.tar.gz" "ahmad101@ssh-ahmad101.alwaysdata.net:luqya-upload-$DEPLOY_ID.tar.gz"
+      - name: Deploy verified build
+        run: |
+          ssh -i ~/.ssh/alwaysdata -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            ahmad101@ssh-ahmad101.alwaysdata.net "bash -s -- '$DEPLOY_ID'" < scripts/deploy-alwaysdata.sh
+      - name: Remove temporary credentials
+        if: always()
+        run: rm -f ~/.ssh/alwaysdata

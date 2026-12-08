@@ -15,6 +15,11 @@ class Report extends Model
 
     protected $casts = ['reviewed_at' => 'datetime'];
 
+    public function isReviewed(): bool
+    {
+        return $this->status !== 'pending' || $this->reviewed_at !== null;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

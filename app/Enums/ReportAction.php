@@ -35,7 +35,7 @@ enum ReportAction: string
 
     public function canBeUsedBy(Admin $admin, Report $report): bool
     {
-        return $report->status === 'pending' && $admin->can('reports.update')
+        return ! $report->isReviewed() && $admin->can('reports.update')
             && ($this->itemAbility() === null || ($admin->can($this->itemAbility()) && $report->reportable instanceof Item));
     }
 }

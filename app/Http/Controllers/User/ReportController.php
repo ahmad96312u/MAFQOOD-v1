@@ -14,7 +14,11 @@ class ReportController extends Controller
     {
         $this->authorize('view', $item);
 
-        return view('user.reports.create', compact('item'));
+        $report = Report::where('user_id', Auth::id())
+            ->where('reportable_type', Item::class)->where('reportable_id', $item->id)->first();
+
+        return response()->view($report ? 'user.reports.show' : 'user.reports.create', compact('item', 'report'))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function store(ReportRequest $request, Item $item)

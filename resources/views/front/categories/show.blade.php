@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $category->name)
+@section('title', $category->translatedName())
 
 @section('content')
 
@@ -11,14 +11,14 @@
             <span class="mx-2">/</span>
             <a href="{{ route('categories.index') }}" class="hover:text-white"> {{ __('website.categories') }} </a>
             <span class="mx-2">/</span>
-            <span>{{ $category->name }}</span>
+            <span>{{ $category->translatedName() }}</span>
         </nav>
         <div class="flex items-center gap-4">
             <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
                 <i class="fa-solid {{ $category->icon ?? 'fa-box' }} text-2xl" aria-hidden="true"></i>
             </div>
             <div>
-                <h1 class="text-3xl font-bold">{{ $category->name }}</h1>
+                <h1 class="text-3xl font-bold">{{ $category->translatedName() }}</h1>
                 <p class="text-white/80">{{ __('interface.reports_count', ['count' => $items->total()]) }}</p>
             </div>
         </div>
