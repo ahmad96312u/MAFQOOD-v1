@@ -50,8 +50,8 @@ jobs:
           test -n "$SSH_KEY"
           test -n "$KNOWN_HOSTS"
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/alwaysdata
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/alwaysdata
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/alwaysdata ~/.ssh/known_hosts
           ssh-keygen -y -f ~/.ssh/alwaysdata > /dev/null
       - name: Package and upload
