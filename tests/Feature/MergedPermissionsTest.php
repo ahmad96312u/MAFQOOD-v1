@@ -25,7 +25,7 @@ class MergedPermissionsTest extends TestCase
             'password' => bcrypt('password'), 'super_admin' => false,
         ]);
         $this->actingAs($admin, 'admin')->get('/admin')->assertRedirect('/admin/dashboard');
-        $this->get('/admin/login')->assertRedirect('/admin/dashboard');
+        $this->get('/admin/login')->assertRedirect(route('home'));
     }
 
     public function test_public_registration_displays_restored_fields(): void

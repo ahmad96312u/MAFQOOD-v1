@@ -100,10 +100,13 @@ if (messageAlert) {
         messageAlert.hidden = true;
     });
 
+    let listVersion = 0;
+    let renderedVersion = -1;
     let notificationRetryAt = 0;
-    async function refreshMessages(forceList = false) {
+    async function refreshMessages() {
         if (document.hidden || polling || Date.now() < notificationRetryAt) return;
         polling = true;
+        const requestedVersion = listVersion;
         try {
             const response = await fetch(messageAlert.dataset.feed, { headers: { Accept: 'application/json' }, cache: 'no-store' });
             if (response.status === 429) {
@@ -116,7 +119,8 @@ if (messageAlert) {
             if (!response.ok || response.redirected) return;
             const data = await response.json();
             const list = document.querySelector('[data-notification-list]');
-            if (list && (forceList === true || !list.closest('details')?.open || !list.children.length)) {
+            if (list && (requestedVersion === listVersion && (renderedVersion !== listVersion || !list.closest('details')?.open))) {
+                renderedVersion = requestedVersion;
                 list.replaceChildren();
                 (data.entries || []).forEach((entry) => {
                     const row = document.createElement('div');
@@ -149,7 +153,8 @@ if (messageAlert) {
                                     headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                                 });
                                 if (!response.ok) throw new Error('Request failed');
-                                await refreshMessages(true);
+                                listVersion++;
+                                await refreshMessages();
                             } catch {
                                 button.textContent = translate('action_failed');
                             } finally { button.disabled = false; }
@@ -215,19 +220,22 @@ if (chat) {
 }
 
 
-const notificationMenu = document.querySelector('.notification-menu');
-if (notificationMenu) {
-    notificationMenu.querySelector('[data-close-notifications]').addEventListener('click', () => notificationMenu.open = false);
-    document.addEventListener('click', (event) => {
-        if (!notificationMenu.contains(event.target)) notificationMenu.open = false;
-    });
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && notificationMenu.open) {
-            notificationMenu.open = false;
-            notificationMenu.querySelector('summary').focus();
-        }
-    });
+const navMenus = [...document.querySelectorAll('details[name="site-navigation"]')];
+function closeMenu(menu, restoreFocus) {
+    menu.open = false;
+    if (restoreFocus) menu.querySelector('summary').focus();
 }
+document.addEventListener('click', (event) => {
+    for (const menu of navMenus) {
+        if (menu.open && !menu.contains(event.target)) closeMenu(menu, menu.contains(document.activeElement));
+    }
+    const close = event.target.closest('[data-close-notifications]');
+    if (close) closeMenu(close.closest('details'), true);
+});
+document.addEventListener('keydown', (event) => {
+    const open = navMenus.find((menu) => menu.open);
+    if (open && event.key === 'Escape') closeMenu(open, true);
+});
 const latestButton = document.querySelector('[data-chat-latest]');
 if (chat && latestButton) {
     function updateLatest() {

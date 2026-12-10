@@ -118,7 +118,7 @@ class Item extends Model
     {
         $img = $this->images->first();
 
-        return $img ? asset('storage/'.$img->path) : asset('images/placeholder.png');
+        return $img?->url ?? asset('images/item-placeholder.svg');
     }
 
     public function getStatusLabelAttribute(): string

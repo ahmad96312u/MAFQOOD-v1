@@ -46,7 +46,7 @@
                 </a>
                 @auth
                     @php $unread = auth()->user()->unreadNotifications()->count(); @endphp
-                    <details class="notification-menu">
+                    <details name="site-navigation" class="notification-menu">
                         <summary aria-label="{{ __('website.notifications') }}" class="sham-nav-bell relative grid size-8 cursor-pointer list-none place-items-center rounded-lg text-brand hover:bg-white">
                             <i class="fa-regular fa-bell" aria-hidden="true"></i>
                             <span data-notification-count @if(!$unread) hidden @endif aria-hidden="true" class="absolute -top-1 -end-1 rounded-full bg-[#ad553c] px-1 text-[10px] font-bold text-white">{{ $unread > 99 ? '99+' : $unread }}</span>
@@ -60,7 +60,7 @@
                 @endauth
             </div>
             @auth
-                <details class="relative">
+                <details name="site-navigation" class="relative">
                     <summary aria-label="{{ __('website.account_menu') }}" class="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full bg-transparent px-1.5 py-1 transition-colors hover:bg-[#eef4ed] sm:px-2 [&::-webkit-details-marker]:hidden">
                         @if(auth()->user()->avatar)
                             <img src="{{ auth()->user()->avatarUrl() }}" class="size-8 rounded-full object-cover" alt="">
@@ -85,7 +85,7 @@
                 <a href="{{ route('register') }}" class="hidden rounded-full bg-brand px-4 py-2 text-sm font-bold text-white sm:inline-block"> {{ __('website.register') }} </a>
             @endauth
 
-            <details class="lg:hidden">
+            <details name="site-navigation" class="lg:hidden">
                 <summary aria-label="{{ __('website.navigation_menu') }}" class="grid size-9 cursor-pointer list-none place-items-center rounded-xl border border-[#e6e3d9] [&::-webkit-details-marker]:hidden">
                     <i class="fa-solid fa-bars" aria-hidden="true"></i>
                 </summary>

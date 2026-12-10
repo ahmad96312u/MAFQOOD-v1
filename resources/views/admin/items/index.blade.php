@@ -5,7 +5,6 @@
 @section('description', __('interface.review_lost_and_found_items_their_statuses_and'))
 
 @section('content')
-<x-flash-message/>
 <div class="admin-resource-intro"><i class="fa-solid fa-box-open" aria-hidden="true"></i><div><strong> {{ __('interface.every_belonging_in_its_place') }} </strong><p> {{ __('interface.review_lost_and_found_items_their_statuses_and') }} </p></div></div>
 
 <div class="admin-filter-panel bg-white rounded-xl shadow-sm p-4 mb-4">

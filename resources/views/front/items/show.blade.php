@@ -106,9 +106,10 @@
                             @csrf
                             <input type="hidden" name="item_id" value="{{ $item->id }}">
                             <label for="site-contact-body" class="block text-sm font-bold text-brand"> {{ __('interface.your_message_to_the_report_author') }} </label>
-                            <textarea id="site-contact-body" name="body" rows="3" required
+                            <textarea @error('body') aria-invalid="true" aria-describedby="contact-body-error" @enderror id="site-contact-body" name="body" rows="3" required minlength="2" maxlength="2000"
                                       placeholder="{{ __('interface.write_a_message_to_the_report_author') }}"
-                                      class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></textarea>
+                                      class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 outline-none">{{ is_string(old('body')) ? old('body') : '' }}</textarea>
+                            @error('body')<p id="contact-body-error" class="site-field-error" role="alert">{{ $message }}</p>@enderror
                             <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-lg transition">
                                 <i class="fa-solid fa-paper-plane ml-2" aria-hidden="true"></i> {{ __('interface.send_a_message') }} </button>
                         </form>

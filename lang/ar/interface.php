@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'remove_on_save' => 'حذف عند الحفظ',
     'to' => '" إلى',
     'post_a_report' => '+ انشر بلاغ',
     'at_least_20_characters_describe_the_size_shape' => '20 حرفاً على الأقل. اذكر الحجم والشكل والصفات العامة، واحتفظ بعلامة خاصة للتحقق من صاحب الغرض.',

@@ -45,7 +45,7 @@ class ItemController extends Controller
 
         $ownershipClaim = auth()->check() ? $item->ownershipClaims()->where('user_id', auth()->id())->first() : null;
         $canContact = auth()->check() && $item->allowsContactFor(auth()->id());
-        $pendingClaims = auth()->id() === $item->user_id ? $item->ownershipClaims()->where('status', 'pending')->count() : 0;
+        $pendingClaims = auth()->id() === $item->user_id ? $item->ownershipClaims()->where('status', 'pending')->where('question', $item->verification_question)->count() : 0;
 
         return response()->view('front.items.show', compact('item', 'related', 'ownershipClaim', 'canContact', 'pendingClaims'))
             ->header('Cache-Control', 'private, no-store');

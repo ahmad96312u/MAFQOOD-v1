@@ -5,7 +5,6 @@
 @section('description', __('interface.review_reports_and_their_details_before_taking_action'))
 
 @section('content')
-<x-flash-message/>
 <div class="admin-resource-intro"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><div><strong> {{ __('interface.a_safe_community_starts_with_review') }} </strong><p> {{ __('interface.review_reports_and_their_details_before_taking_action') }} </p></div></div>
 
 <div class="admin-filter-panel bg-white rounded-xl shadow-sm p-4 mb-4">

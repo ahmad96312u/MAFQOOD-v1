@@ -52,7 +52,7 @@ class RoleController extends Controller
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'roles.index')
-            ->with('role_permession_success', __('interface.role_created'));
+            ->with('success', __('interface.role_created'));
     }
 
     public function edit(Role $role, AbilityManager $abilities): View
@@ -84,7 +84,7 @@ class RoleController extends Controller
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'roles.index')
-            ->with('role_permession_success', __('interface.role_updated'));
+            ->with('success', __('interface.role_updated'));
     }
 
     public function destroy(Request $request, Role $role, AdminRoleAccess $access): RedirectResponse
@@ -100,7 +100,7 @@ class RoleController extends Controller
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'roles.index')
-            ->with('role_permession_success', __('interface.role_deleted'));
+            ->with('success', __('interface.role_deleted'));
     }
 
     /**

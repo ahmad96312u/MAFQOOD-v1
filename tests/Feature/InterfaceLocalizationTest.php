@@ -47,7 +47,7 @@ class InterfaceLocalizationTest extends TestCase
     public function test_private_user_pages_and_report_form_are_english(): void
     {
         $this->actingAs(User::factory()->create(), 'web')->withoutVite()->withSession(['locale' => 'en']);
-        foreach (['/dashboard' => 'All your reports in one place.', '/profile' => 'Personal information', '/conversations' => 'Your messages', '/notifications' => 'Notifications', '/items/create' => 'Tell us about the item'] as $url => $text) {
+        foreach (['/en/dashboard' => 'All your reports in one place.', '/en/profile' => 'Personal information', '/en/conversations' => 'Your messages', '/en/notifications' => 'Notifications', '/en/items/create' => 'Tell us about the item'] as $url => $text) {
             $this->get($url)->assertOk()->assertSee($text);
         }
     }

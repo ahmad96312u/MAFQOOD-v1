@@ -36,8 +36,11 @@
           class="bg-white rounded-b-xl shadow-sm p-3 border-t border-gray-100 flex gap-2">
         @csrf
         <label for="site-message-body" class="sr-only"> {{ __('interface.message_text') }} </label>
-        <input id="site-message-body" type="text" name="body" required maxlength="2000" placeholder="{{ __('interface.write_your_message') }}"
-               class="min-w-0 flex-1 border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-primary-500 outline-none">
+        <div class="min-w-0 flex-1">
+        <input value="{{ is_string(old('body')) ? old('body') : '' }}" @error('body') aria-invalid="true" aria-describedby="chat-body-error" @enderror id="site-message-body" type="text" name="body" required maxlength="2000" placeholder="{{ __('interface.write_your_message') }}"
+               class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-primary-500 outline-none">
+        @error('body')<p id="chat-body-error" class="site-field-error" role="alert">{{ $message }}</p>@enderror
+        </div>
         <button type="submit" aria-label="{{ __('interface.send_message') }}" class="bg-primary-600 hover:bg-primary-700 text-white px-5 rounded-lg font-semibold transition">
             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
         </button>

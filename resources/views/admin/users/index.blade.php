@@ -5,7 +5,6 @@
 @section('description', __('interface.follow_accounts_assign_roles_and_permissions_and_manage'))
 
 @section('content')
-    <x-flash-message />
     <div class="admin-resource-intro"><i class="fa-solid fa-users" aria-hidden="true"></i>
         <div><strong> {{ __('interface.luqya_community') }} </strong>
             <p> {{ __('interface.follow_accounts_assign_roles_and_permissions_and_manage') }} </p>

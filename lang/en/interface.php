@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'remove_on_save' => 'Remove on save',
     'to' => '" to',
     'post_a_report' => '+ Post a report',
     'at_least_20_characters_describe_the_size_shape' => 'At least 20 characters. Describe the size, shape, and general features, and keep an identifying detail private to verify ownership.',

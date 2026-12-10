@@ -123,11 +123,10 @@
                     @foreach ($item->images as $image)
                         <div><img src="{{ asset('storage/' . $image->path) }}"
                                 alt="{{ __('interface.item_photo', ['number' => $loop->iteration]) }}" width="160"
-                                height="120" loading="lazy"><button type="submit"
-                                form="delete-image-{{ $image->id }}"
-                                onclick="return confirm(@js(__('interface.delete_this_photo')))"
-                                aria-label="{{ __('interface.delete_photo', ['number' => $loop->iteration]) }}"><i
-                                    class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+                                height="120" loading="lazy">
+                            <label><input type="checkbox" name="remove_images[]" value="{{ $image->id }}" data-remove-image
+                                @checked(in_array($image->id, (array) old('remove_images', [])))>
+                                {{ __('interface.remove_on_save') }}</label></div>
                     @endforeach
                 </div>
             </div>
@@ -135,6 +134,7 @@
         <x-form.field name="images[]" id="report-images" label="{{ __('interface.item_photos_optional') }}"
             type="file" multiple accept="image/jpeg,image/png,image/webp"
             hint="{{ __('interface.up_to_5_photos_in_total_each_up') }}" data-site-upload />
+        @error('remove_images')<p class="site-field-error" role="alert">{{ $message }}</p>@enderror
         @if ($errors->has('images.*'))
             <p class="site-field-error" role="alert">{{ $errors->first('images.*') }}</p>
         @endif
@@ -154,10 +154,3 @@
             {{ $editing ? __('interface.save_changes') : __('interface.publish_report') }}</button>
     </footer>
 </form>
-@if ($editing)
-    @foreach ($item->images as $image)
-        <form id="delete-image-{{ $image->id }}" method="POST"
-            action="{{ route('items.images.destroy', [$item, $image]) }}" hidden>@csrf @method('DELETE')
-        </form>
-    @endforeach
-@endif

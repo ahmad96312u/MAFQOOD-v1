@@ -37,7 +37,7 @@ class MultiraLocalizationTest extends TestCase
         $this->get('/en/privacy')->assertOk()->assertSee('Information we collect');
         $this->assertSame('/admin/login', parse_url(route('admin.login'), PHP_URL_PATH));
         $this->assertSame('/login', parse_url(route('login'), PHP_URL_PATH));
-        $this->assertSame('/profile', parse_url(route('profile.edit'), PHP_URL_PATH));
+        $this->assertSame('/en/profile', parse_url(route('profile.edit'), PHP_URL_PATH));
         $this->get('/fr')->assertNotFound();
     }
 
@@ -46,15 +46,15 @@ class MultiraLocalizationTest extends TestCase
         $this->get('/')->assertRedirect('/ar');
         $this->get('/items?q=phone')->assertRedirect('/ar/items?q=phone');
         $this->from('http://localhost:8000/ar/items?q=phone')->get('/multira/switch/en')->assertRedirect('/en/items?q=phone');
-        $this->from('http://localhost:8000/profile')->get('/multira/switch/ar')->assertRedirect('/profile');
+        $this->from('http://localhost:8000/en/profile')->get('/multira/switch/ar')->assertRedirect('/ar/profile');
         $this->from('https://external.example/private')->get('/multira/switch/en')->assertRedirect('/en');
     }
 
     public function test_dynamic_translation_uses_multira_json_and_is_permission_protected(): void
     {
-        $category = Category::create(['slug' => 'keys', 'name_ar' => 'مفاتيح', 'name_en' => 'Keys']);
-        $url = route('multira.translations.update', ['group' => 'categories', 'field' => 'name_ar']);
-        $data = ['locale' => 'en', 'name_ar' => $category->name_ar, 'name_ar_translations' => ['en' => 'Translated keys']];
+        $category = Category::create(['slug' => 'keys', 'name' => 'مفاتيح']);
+        $url = route('multira.translations.update', ['group' => 'categories', 'field' => 'name']);
+        $data = ['locale' => 'en', 'name' => $category->name, 'name_translations' => ['en' => 'Translated keys']];
         $this->post($url, $data)->assertRedirect('/admin/login');
         $this->actingAs(User::factory()->create(), 'web')->post($url, $data)->assertRedirect('/admin/login');
         $admin = Admin::create(['name' => 'Staff', 'email' => 'translation@example.test', 'password' => 'password']);
@@ -63,11 +63,11 @@ class MultiraLocalizationTest extends TestCase
         $admin->roles()->attach($role);
         $this->post($url, $data)->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame('Translated keys', json_decode(File::get(lang_path('en.json')), true)['مفاتيح']);
-        $this->assertSame('Translated keys', $category->getTranslation('name_ar', 'en'));
+        $this->assertSame('Translated keys', $category->getTranslation('name', 'en'));
         $this->get('/en/categories')->assertOk()->assertSee('Translated keys');
         $this->get('/en/categories/keys')->assertOk()->assertSee('Translated keys');
-        $this->post(route('multira.translations.destroy', ['group' => 'categories', 'field' => 'name_ar']), $data)->assertRedirect();
-        $this->assertSame('مفاتيح', $category->getTranslation('name_ar', 'en'));
+        $this->post(route('multira.translations.destroy', ['group' => 'categories', 'field' => 'name']), $data)->assertRedirect();
+        $this->assertSame('مفاتيح', $category->getTranslation('name', 'en'));
     }
 
     public function test_category_translator_cannot_translate_items_or_private_fields(): void
@@ -77,13 +77,13 @@ class MultiraLocalizationTest extends TestCase
         $admin->roles()->attach($role);
         $this->actingAs($admin, 'admin')->post(route('multira.translations.update', ['group' => 'items', 'field' => 'title']), [])->assertForbidden();
         $this->post(route('multira.translations.update', ['group' => 'users', 'field' => 'name']), [])->assertNotFound();
-        $this->post('/multira/translations/categories/name_ar', [])->assertNotFound();
+        $this->post('/multira/translations/categories/name', [])->assertNotFound();
     }
 
     public function test_translated_item_title_does_not_change_ownership_question(): void
     {
         $user = User::factory()->create();
-        $category = Category::create(['slug' => 'phone', 'name_ar' => 'هاتف', 'name_en' => 'Phone']);
+        $category = Category::create(['slug' => 'phone', 'name' => 'هاتف']);
         $item = Item::create(['user_id' => $user->id, 'category_id' => $category->id, 'title' => 'هاتف موجود', 'description' => 'وصف الغرض', 'type' => 'found', 'status' => 'active', 'verification_question' => 'ما العلامة الخاصة؟']);
         $item->addTranslationToJson($item->title, 'en', 'Found phone');
         $this->get('/en/items/'.$item->id)->assertOk()->assertSee('Found phone');

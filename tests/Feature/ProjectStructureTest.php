@@ -33,15 +33,15 @@ class ProjectStructureTest extends TestCase
     {
         $admin = Admin::create(['name' => 'Root', 'email' => 'structure@example.test', 'password' => 'password', 'super_admin' => true]);
         $this->actingAs($admin, 'admin');
-        $this->post(route('admin.categories.store'), ['name_ar' => 'تصنيف جديد'])->assertRedirect(route('admin.categories.index'));
+        $this->post(route('admin.categories.store'), ['name' => 'تصنيف جديد'])->assertRedirect(route('admin.categories.index'));
         $category = Category::firstOrFail();
-        $this->assertSame('تصنيف جديد', $category->name_en);
+        $this->assertSame('تصنيف جديد', $category->name);
         $this->assertFalse((bool) $category->is_active);
         $this->assertSame(0, (int) $category->sort_order);
-        $this->put(route('admin.categories.update', $category), ['name_ar' => 'تعديل', 'is_active' => '1'])->assertRedirect(route('admin.categories.index'));
-        $this->assertSame('تصنيف جديد', $category->fresh()->name_en);
+        $this->put(route('admin.categories.update', $category), ['name' => 'تعديل', 'is_active' => '1'])->assertRedirect(route('admin.categories.index'));
+        $this->assertSame('تعديل', $category->fresh()->name);
         $this->assertTrue((bool) $category->fresh()->is_active);
-        $this->postJson(route('admin.categories.store'), ['name_ar' => '', 'sort_order' => -1])->assertUnprocessable()->assertJsonValidationErrors(['name_ar', 'sort_order']);
+        $this->postJson(route('admin.categories.store'), ['name' => '', 'sort_order' => -1])->assertUnprocessable()->assertJsonValidationErrors(['name', 'sort_order']);
     }
 
     public function test_profile_and_password_updates_keep_existing_validation_and_protected_fields(): void

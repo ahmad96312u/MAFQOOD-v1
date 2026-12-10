@@ -27,7 +27,7 @@ class OwnershipVerificationTest extends TestCase
     {
         parent::setUp();
         [$this->owner, $this->claimant, $this->stranger] = User::factory()->count(3)->create()->all();
-        $category = Category::create(['slug' => 'phone', 'name_ar' => 'هاتف', 'name_en' => 'Phone']);
+        $category = Category::create(['slug' => 'phone', 'name' => 'هاتف']);
         $this->item = Item::create([
             'user_id' => $this->owner->id, 'category_id' => $category->id,
             'type' => 'found', 'status' => 'active', 'title' => 'هاتف مفقود تجريبي',
@@ -105,6 +105,16 @@ class OwnershipVerificationTest extends TestCase
         $this->assertDatabaseCount('ownership_claims', 1);
     }
 
+    public function test_only_pending_answers_to_the_current_question_are_counted(): void
+    {
+        $this->submit();
+        $url = route('items.show', $this->item);
+        $this->actingAs($this->owner)->get($url)->assertViewHas('pendingClaims', 1);
+        $this->item->update(['verification_question' => 'What is engraved inside?']);
+        $this->get($url)->assertViewHas('pendingClaims', 0);
+        $this->assertDatabaseCount('ownership_claims', 1);
+    }
+
     public function test_duplicate_pending_claim_cannot_replace_answer_or_choose_status(): void
     {
         $claim = $this->submit();
@@ -117,6 +127,47 @@ class OwnershipVerificationTest extends TestCase
     {
         $this->post(route('ownership-claims.store', $this->item), ['answer' => 'جواب تجريبي'])->assertRedirect(route('login'));
         $this->actingAs($this->owner)->post(route('ownership-claims.store', $this->item), ['answer' => 'جواب تجريبي'])->assertForbidden();
+    }
+
+    public function test_first_message_and_reply_each_notify_the_other_person_once(): void
+    {
+        $this->item->update(['type' => 'lost', 'verification_question' => null]);
+        $this->actingAs($this->claimant)->post(route('conversations.store'), ['item_id' => $this->item->id, 'body' => 'First message'])->assertRedirect();
+        $conversation = Conversation::firstOrFail();
+        $url = route('conversations.show', $conversation);
+        $this->actingAs($this->owner)->from($url.'?page=2')->post(route('messages.store', $conversation), ['body' => 'Reply'])->assertRedirect($url);
+        $this->assertDatabaseCount('messages', 2);
+        $this->assertSame(1, $this->owner->notifications()->count());
+        $this->assertSame(1, $this->claimant->notifications()->count());
+        $this->assertSame('Reply', $this->claimant->notifications()->firstOrFail()->data['body']);
+    }
+
+    public function test_opening_an_older_page_keeps_newer_messages_and_their_notifications_unread(): void
+    {
+        $this->item->update(['type' => 'lost']);
+        $this->actingAs($this->claimant)->post(route('conversations.store'), ['item_id' => $this->item->id, 'body' => 'Oldest message'])->assertRedirect();
+        $thread = Conversation::firstOrFail();
+        foreach (range(1, 49) as $n) {
+            $thread->messages()->create(['sender_id' => $this->claimant->id, 'body' => "Message $n"]);
+        }
+        $this->post(route('messages.store', $thread), ['body' => 'Newest message'])->assertRedirect();
+        $this->actingAs($this->owner)->get(route('conversations.show', $thread).'?page=2')->assertOk()->assertSee('Oldest message');
+        $this->assertSame(50, $thread->messages()->whereNull('read_at')->count());
+        $this->assertSame(1, $this->owner->unreadNotifications()->count());
+        $this->get(route('conversations.show', $thread))->assertOk()->assertSee('Newest message');
+        $this->assertSame(0, $this->owner->unreadNotifications()->count());
+    }
+
+    public function test_failed_claim_notification_rolls_back_the_decision(): void
+    {
+        $claim = $this->submit();
+        \Illuminate\Support\Facades\Event::listen(
+            'eloquent.creating: '.\Illuminate\Notifications\DatabaseNotification::class,
+            fn () => throw new \RuntimeException('Notification unavailable')
+        );
+        $this->actingAs($this->owner)->patch(route('ownership-claims.decide', $claim), ['decision' => 'approve'])->assertServerError();
+        $this->assertSame('pending', $claim->fresh()->status);
+        $this->assertFalse($this->item->allowsContactFor($this->claimant->id));
     }
 
     public function test_lost_items_remain_contactable_without_claims(): void

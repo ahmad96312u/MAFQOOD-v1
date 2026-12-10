@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\User;
 
-use App\Models\Item;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ItemRequest extends FormRequest
@@ -37,6 +36,8 @@ class ItemRequest extends FormRequest
             'handover_details' => ['nullable', 'string', 'max:1000'],
             'verification_question' => ['required_if:type,found', 'nullable', 'string', 'min:5', 'max:500'],
             'whatsapp_phone' => ['nullable', 'string', 'regex:/^\+[1-9][0-9]{7,14}$/'],
+            'remove_images' => [$this->route('item') ? 'sometimes' : 'prohibited', 'array', 'max:5'],
+            'remove_images.*' => ['required', 'integer', 'distinct'],
             'images' => ['nullable', 'array', 'max:5'],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
@@ -53,18 +54,6 @@ class ItemRequest extends FormRequest
             $phone = preg_replace('/[\s()\-]/', '', $this->input('whatsapp_phone'));
             $this->merge(['whatsapp_phone' => str_starts_with($phone, '00') ? '+'.substr($phone, 2) : $phone]);
         }
-    }
-
-    public function withValidator($validator): void
-    {
-        $validator->after(function ($validator) {
-            $item = $this->route('item');
-            $existing = $item instanceof Item ? $item->images()->count() : 0;
-            $uploads = $this->file('images', []);
-            if (is_array($uploads) && $existing + count($uploads) > 5) {
-                $validator->errors()->add('images', __('interface.up_to_5_photos_in_total_delete_an'));
-            }
-        });
     }
 
     public function attributes(): array

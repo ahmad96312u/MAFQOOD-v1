@@ -22,7 +22,7 @@ class SiteAuditRegressionTest extends TestCase
 
     private function item(User $owner, array $attributes = []): Item
     {
-        $category = Category::firstOrCreate(['slug' => 'audit'], ['name_ar' => 'تدقيق', 'name_en' => 'Audit']);
+        $category = Category::firstOrCreate(['slug' => 'audit'], ['name' => 'تدقيق']);
 
         return Item::create(array_replace(['user_id' => $owner->id, 'category_id' => $category->id, 'title' => 'Audit item title', 'description' => 'A detailed description of an item for this audit.', 'type' => 'lost', 'status' => 'active'], $attributes));
     }
@@ -32,7 +32,7 @@ class SiteAuditRegressionTest extends TestCase
         $user = User::factory()->create(['is_active' => false]);
         $admin = Admin::create(['name' => 'Root', 'email' => 'audit@example.test', 'password' => 'password', 'super_admin' => true]);
         $this->actingAs($admin, 'admin')->actingAs($user, 'web');
-        $this->putJson('/profile', ['name' => 'Changed'])->assertForbidden();
+        $this->putJson(route('profile.update'), ['name' => 'Changed'])->assertForbidden();
         $this->assertGuest('web');
         $this->assertAuthenticatedAs($admin, 'admin');
         $this->assertNotSame('Changed', $user->fresh()->name);
@@ -80,7 +80,7 @@ class SiteAuditRegressionTest extends TestCase
     {
         Storage::fake('public');
         $owner = User::factory()->create();
-        $category = Category::create(['slug' => 'upload', 'name_ar' => 'رفع', 'name_en' => 'Upload']);
+        $category = Category::create(['slug' => 'upload', 'name' => 'رفع']);
         Event::listen('eloquent.creating: App\\Models\\ItemImage', function () {
             throw new \RuntimeException('Simulated database failure');
         });

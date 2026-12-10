@@ -4,7 +4,6 @@
 
 @section('content')
 @include('admin.roles._styles')
-<x-flash-message/>
     <div class="rp-card">
         <div class="rp-card-head">
             <h1 class="rp-card-title"> {{ __('interface.roles') }} </h1>

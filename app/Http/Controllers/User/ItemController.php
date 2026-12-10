@@ -9,7 +9,7 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\Region;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class ItemController extends Controller
 {
@@ -23,7 +23,7 @@ class ItemController extends Controller
 
     public function store(ItemRequest $request, SaveItem $saveItem)
     {
-        $item = $saveItem->save($request->user(), $request->safe()->except('images'), $request->file('images', []));
+        $item = $saveItem->save($request->user(), $request->safe()->except(['images', 'remove_images']), $request->file('images', []));
 
         return redirect()->route('items.show', $item)->with('success', __('messages.item_created'));
     }
@@ -40,7 +40,7 @@ class ItemController extends Controller
 
     public function update(ItemRequest $request, Item $item, SaveItem $saveItem)
     {
-        $saveItem->save($request->user(), $request->safe()->except('images'), $request->file('images', []), $item);
+        $saveItem->save($request->user(), $request->safe()->except(['images', 'remove_images']), $request->file('images', []), $item, $request->validated('remove_images', []));
 
         return redirect()->route('items.show', $item)->with('success', __('messages.item_updated'));
     }
@@ -55,21 +55,23 @@ class ItemController extends Controller
 
     public function updateStatus(Request $request, Item $item)
     {
-        $this->authorize('changeStatus', $item);
-        $request->validate([
+        $data = $request->validate([
             'status' => 'required|in:active,resolved,closed',
         ]);
-        $item->update(['status' => $request->input('status')]);
+        DB::transaction(function () use ($item, $data) {
+            $current = Item::whereKey($item)->lockForUpdate()->firstOrFail();
+            $this->authorize('changeStatus', $current);
+            $current->update($data);
+        });
 
         return back()->with('success', __('messages.item_status_updated'));
     }
 
-    public function destroyImage(Item $item, $imageId)
+    public function destroyImage(Request $request, Item $item, int $imageId, SaveItem $saveItem)
     {
         $this->authorize('update', $item);
-        $image = $item->images()->findOrFail($imageId);
-        Storage::disk('public')->delete($image->path);
-        $image->delete();
+        $item->images()->findOrFail($imageId);
+        $saveItem->save($request->user(), [], [], $item, [$imageId]);
 
         return back()->with('success', __('messages.image_deleted'));
     }

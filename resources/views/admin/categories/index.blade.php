@@ -5,7 +5,6 @@
 @section('description', __('interface.manage_report_categories_and_their_order_to_make'))
 
 @section('content')
-<x-flash-message/>
 <div class="admin-resource-intro"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><div><strong> {{ __('interface.organized_for_easier_discovery') }} </strong><p> {{ __('interface.manage_report_categories_and_their_order_to_make') }} </p></div></div>
 
 <div class="flex justify-end mb-4">

@@ -41,7 +41,7 @@ document.querySelectorAll('[data-report-wizard]').forEach((form) => {
 
     function checkUploads() {
         const files = [...(upload.files || [])];
-        const total = Number(form.dataset.existingImages) + files.length;
+        const total = Number(form.dataset.existingImages) - form.querySelectorAll('[data-remove-image]:checked').length + files.length;
         const error = total > 5 ? translate('max_images')
             : files.some((file) => file.size > 4 * 1024 * 1024) ? translate('max_image_size') : '';
         upload.setCustomValidity(error);
@@ -52,6 +52,7 @@ document.querySelectorAll('[data-report-wizard]').forEach((form) => {
     form.noValidate = true;
     form.classList.add('is-enhanced');
     form.querySelectorAll('[name=type]').forEach((radio) => radio.addEventListener('change', applyType));
+    form.querySelectorAll('[data-remove-image]').forEach((field) => field.addEventListener('change', checkUploads));
     upload.addEventListener('change', checkUploads);
     next.addEventListener('click', () => {
         const invalid = firstInvalid(panels[current]);

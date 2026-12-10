@@ -6,7 +6,6 @@
 
 @section('content')
 
-    <x-flash-message />
     <div class="admin-resource-intro">
         <i class="fa-solid fa-users" aria-hidden="true"></i>
         <div>

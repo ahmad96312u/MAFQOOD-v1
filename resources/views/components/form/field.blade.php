@@ -12,6 +12,10 @@
 @php
     $errorKey = trim(preg_replace('/\[([^\]]*)\]/', '.$1', $name), '.');
     $fieldId = $id ?? 'field-'.str_replace(['.', '_'], '-', $errorKey);
+    $displayValue = $disabled ? $value : old($errorKey, $value);
+    if (is_array($displayValue)) {
+        $displayValue = '';
+    }
     $error = $errors->first($errorKey);
     $describedBy = trim(implode(' ', array_filter([
         $attributes->get('aria-describedby'),
@@ -37,7 +41,7 @@
     @if($type === 'select')
         <select {{ $control }}>{{ $slot }}</select>
     @elseif($type === 'textarea')
-        <textarea {{ $control }}>{{ old($errorKey, $value) }}</textarea>
+        <textarea {{ $control }}>{{ $displayValue }}</textarea>
     @elseif($type === 'password')
         <div class="site-password-control">
             <input type="password" {{ $control }}>
@@ -46,7 +50,7 @@
     @elseif($type === 'file')
         <input type="{{ $type }}" {{ $control }}>
     @else
-        <input type="{{ $type }}" value="{{ $disabled ? $value : old($errorKey, $value) }}" {{ $control }}>
+        <input type="{{ $type }}" value="{{ $displayValue }}" {{ $control }}>
     @endif
     @if($hint)<p id="{{ $fieldId }}-hint" class="site-field-hint">{{ $hint }}</p>@endif
     @if($error)<p id="{{ $fieldId }}-error" class="site-field-error">{{ $error }}</p>@endif

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Actions\Conversations\SendMessage;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
 use App\Models\Conversation;
 use App\Models\Item;
 use App\Notifications\NewMessageNotification;
@@ -34,22 +36,24 @@ class ConversationController extends Controller
         return view('user.conversations.index', compact('conversations', 'q'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, SendMessage $sendMessage)
     {
         $data = $request->validate([
             'item_id' => ['required', 'integer', 'exists:items,id'],
             'body' => ['required', 'string', 'min:2', 'max:2000'],
         ]);
-        $item = Item::findOrFail($data['item_id']);
-        $this->authorize('view', $item);
-        abort_if((int) $item->user_id === (int) Auth::id(), 403, __('interface.you_cannot_message_yourself'));
-        abort_unless($item->allowsContactFor(Auth::id()), 403, __('interface.ownership_approval_is_required_first'));
-        $conversation = Conversation::firstOrCreate([
-            'item_id' => $item->id, 'sender_id' => Auth::id(), 'receiver_id' => $item->user_id,
-        ]);
-        $message = $conversation->messages()->create(['sender_id' => Auth::id(), 'body' => $data['body']]);
-        $conversation->update(['last_message_at' => now()]);
-        $item->user->notify(new NewMessageNotification($message));
+        $conversation = DB::transaction(function () use ($request, $data, $sendMessage) {
+            $item = Item::whereKey($data['item_id'])->lockForUpdate()->firstOrFail();
+            $this->authorize('view', $item);
+            abort_if((int) $item->user_id === (int) $request->user()->id, 403, __('interface.you_cannot_message_yourself'));
+            abort_unless($item->allowsContactFor($request->user()->id), 403, __('interface.ownership_approval_is_required_first'));
+            $conversation = Conversation::firstOrCreate([
+                'item_id' => $item->id, 'sender_id' => $request->user()->id, 'receiver_id' => $item->user_id,
+            ]);
+            $sendMessage->handle($conversation, $request->user(), $data['body']);
+
+            return $conversation;
+        });
 
         return redirect()->route('conversations.show', $conversation);
     }
@@ -58,19 +62,19 @@ class ConversationController extends Controller
     {
         $this->authorize('view', $conversation);
 
-        $conversation->messages()
-            ->where('sender_id', '!=', Auth::id())
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
-
         $messages = $conversation->messages()->with('sender')->reorder('id', 'desc')->paginate(50)->withQueryString();
         $messages->setCollection($messages->getCollection()->reverse()->values());
         $conversation->load(['item', 'sender', 'receiver']);
         $other = $conversation->otherUser(Auth::id());
-        Auth::user()->unreadNotifications()
-            ->where('type', NewMessageNotification::class)->get()
-            ->filter(fn ($notification) => (int) ($notification->data['conversation_id'] ?? 0) === (int) $conversation->id)
-            ->each->markAsRead();
+        $incoming = $messages->getCollection()->where('sender_id', '!=', Auth::id())->pluck('id');
+        if ($incoming->isNotEmpty()) {
+            $conversation->messages()->whereKey($incoming)->whereNull('read_at')->update(['read_at' => now()]);
+            Auth::user()->unreadNotifications()
+                ->where('type', NewMessageNotification::class)
+                ->where('data->conversation_id', $conversation->id)
+                ->whereIn('data->message_id', $incoming)
+                ->update(['read_at' => now()]);
+        }
 
         if (request()->expectsJson()) {
             return response()->json([

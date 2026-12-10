@@ -62,7 +62,7 @@ class UserRoleController extends Controller
 
         return redirect()
             ->route(config('role-permession.ui.route_name_prefix', 'role-permession.').'users.index')
-            ->with('role_permession_success', __('interface.roles_updated'));
+            ->with('success', __('interface.roles_updated'));
     }
 
     /** @return class-string<Model> */

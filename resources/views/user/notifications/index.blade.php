@@ -10,7 +10,7 @@
             <h1 class="text-3xl font-bold"> {{ __('interface.notifications') }} </h1>
             <p class="text-white/80 mt-1">{{ __('interface.notifications_count', ['count' => $notifications->total()]) }}</p>
         </div>
-        @if(auth()->user()->unreadNotifications->count() > 0)
+        @if(auth()->user()->unreadNotifications()->exists())
             <form method="POST" action="{{ route('notifications.markAllRead') }}">
                 @csrf
                 <button type="submit" class="bg-white text-primary-700 hover:bg-gray-100 px-4 py-2 rounded-lg text-sm font-semibold transition">
