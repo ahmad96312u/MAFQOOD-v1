@@ -18,7 +18,7 @@
                 <p> {{ __('interface.search_by_name_or_email_or_filter_by') }} </p>
             </div>
         </div>
-        <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <form method="GET" class="admin-user-search">
             <div class="admin-filter-field">
                 <label for="filter-q"> {{ __('interface.search_by_name_or_email') }} </label>
                 <input id="filter-q" type="text" name="q" value="{{ request('q') }}"
@@ -26,15 +26,7 @@
                     class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm">
             </div>
 
-            <div class="admin-filter-field">
-                {{-- <label for="filter-role">دور المستخدم</label>
-            <select id="filter-role" name="role" class="border border-gray-300 rounded-lg px-3 py-2.5 text-sm">
-            <option value="">كل الأدوار</option>
-            @foreach ($roles as $role)
-                <option value="{{ $role->id }}" {{ request('role') == $role->id ? 'selected' : '' }}>{{ $role->display_name_ar }}</option>
-            @endforeach
-        </select> --}}
-            </div>
+
 
             <button type="submit"
                 class="bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-semibold text-sm transition">
@@ -45,7 +37,7 @@
         </form>
     </div>
 
-    <div class="admin-table-scroll bg-white rounded-xl shadow-sm overflow-hidden" role="region"
+    <div class="admin-table-scroll admin-directory" role="region"
         aria-label="{{ __('interface.users_table') }}" tabindex="0">
         <table class="w-full text-sm">
             <caption class="admin-table-caption"> {{ __('interface.users') }}

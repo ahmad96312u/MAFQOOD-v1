@@ -17,12 +17,12 @@
     <div class="flex justify-end mb-4">
         @canAbility('admins.create')
         <a href="{{ route('admin.admins.create') }}"
-            class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2.5 rounded-lg font-semibold transition inline-flex items-center">
+            class="admin-button admin-button-primary">
             <i class="fa-solid fa-plus ml-1" aria-hidden="true"></i> {{ __('interface.add_employee') }} </a>
         @endcanAbility
     </div>
 
-    <div class="admin-table-scroll bg-white rounded-xl shadow-sm overflow-hidden" role="region" aria-label="{{ __('interface.employees_table') }}"
+    <div class="admin-table-scroll admin-directory" role="region" aria-label="{{ __('interface.employees_table') }}"
         tabindex="0">
 
         <table class="w-full text-sm">

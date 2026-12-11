@@ -5,17 +5,18 @@
 @section('content')
     <section class="admin-report-toolbar admin-panel">
 
-        @canAbility('sitereports.export')
+
         <div class="admin-section-heading">
             <div>
                 <h2> {{ __('interface.choose_report_period') }} </h2>
                 <p>{{ __('interface.period_dates', ['from' => $from, 'to' => $to]) }}</p>
             </div>
+            @canAbility('sitereports.export')
             <a href="{{ route('admin.site-reports.export', ['from' => $from, 'to' => $to]) }}"
                 class="admin-button admin-button-primary">
                 <i class="fa-solid fa-file-excel" aria-hidden="true"></i> {{ __('interface.export_excel') }} </a>
+            @endcanAbility
         </div>
-        @endcanAbility
         @if ($errors->any())
             <div class="admin-alert admin-alert-error" role="alert">{{ $errors->first() }}</div>
         @endif
